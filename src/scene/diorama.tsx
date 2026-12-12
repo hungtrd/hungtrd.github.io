@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   Color,
   type Group,
@@ -94,7 +94,7 @@ function Steam({ at, material }: { at: [number, number, number]; material: MeshB
       const p = (t * 0.35 + i / puffs.current.length) % 1;
       m.position.set(
         at[0] + Math.sin((p + i) * 6) * 0.6,
-        at[1] + p * 6, // short wisps, so they stay below the owner's face
+        at[1] + p * 3.5, // short wisps, so they stay below the owner's face
         at[2] + Math.cos((p + i) * 5) * 0.5,
       );
       m.scale.setScalar(1 - p * 0.6);
@@ -205,39 +205,87 @@ function Scene() {
   );
 }
 
-/** Spins the camera in on load, then hands over to orbit controls. */
+/**
+ * Pointer turn, shared by the camera rig (which updates it) and the scene
+ * group (which turns with it). x runs -1..1 across the canvas, eased
+ * smoothly toward the pointer and back to 0 when it leaves.
+ */
+const sway = { x: 0, tx: 0 };
+const SWAY_TURN = 0.08; // radians the room turns left/right at the edges
+const ZOOM_MIN = 0.8;
+const ZOOM_MAX = 1.6;
+
+/** Turns its children a little left or right with the pointer. */
+function Sway({ children }: { children: ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame(() => {
+    const g = group.current;
+    if (g) g.rotation.y = sway.x * SWAY_TURN;
+  });
+  return <group ref={group}>{children}</group>;
+}
+
+/**
+ * Spins the camera in on load, then hands over to orbit controls. Also owns
+ * the framing (fitted zoom and view offset, times the wheel zoom) and
+ * tracks the pointer for the turn.
+ */
 function CameraRig() {
   const { camera, size, gl } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const start = useRef<number | null>(null);
+  const fit = useRef({ zoom: 100, ox: 0, oy: 0 });
+  const zoom = useRef({ now: 1, target: 1 });
 
-  // Fit the room to the canvas.
+  // Fit the room to the layout: same >860px breakpoint as styles.css.
   useEffect(() => {
-    const cam = camera as OrthographicCamera;
     const { width: w, height: h } = size;
-    // The hero text sits bottom-left: on wide screens push the room right,
-    // on tall ones push it up.
-    // Matches the layout breakpoint in styles.css.
-    // Must match the CSS breakpoint exactly, whatever the aspect ratio.
-    const wide = w > 860;
-    if (wide) {
-      // Fit the room into the hero band (--hero-h in styles.css), right of
-      // the text, so the cards below fit on the first screen.
+    if (w > 860) {
+      // Inside the hero band (.hero min-height), 62% across the 1180px
+      // content column, a little larger than the band so the name and the
+      // cards overlap the room.
       const band = Math.min(Math.max(480, h * 0.64), 760);
-      // Centre the room 64% across the 1180px content column (.hero, .sheet).
       const pad = Math.max(48, (w - 1180) / 2);
-      // A little larger than the band, so the name overlaps the room's left
-      // corner and the cards overlap its base: layered, not side by side.
       const centreX = pad + (w - 2 * pad) * 0.62;
-      cam.zoom = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
-      cam.setViewOffset(w, h, w / 2 - centreX, h / 2 - (band / 2 + 62), w, h);
+      const z = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
+      fit.current = { zoom: z, ox: w / 2 - centreX, oy: h / 2 - (band / 2 + 62) };
     } else {
       // Under the two-row header, with the hero text right below it.
-      cam.zoom = w / 7.6;
-      cam.setViewOffset(w, h, 0, h / 2 - (100 + cam.zoom * 3.45), w, h);
+      const z = w / 7.6;
+      fit.current = { zoom: z, ox: 0, oy: h / 2 - (100 + z * 3.45) };
     }
-    cam.updateProjectionMatrix();
-  }, [camera, size]);
+  }, [size]);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const onMove = (e: PointerEvent) => {
+      if (reduced || e.pointerType === "touch") return;
+      const r = el.getBoundingClientRect();
+      // Relative to the room's centre on screen (the fitted view offset).
+      const cx = r.width / 2 - fit.current.ox;
+      sway.tx = Math.max(-1, Math.min(1, (e.clientX - r.left - cx) / (r.width / 2)));
+    };
+    const onLeave = () => {
+      sway.tx = 0;
+    };
+    // Wheel zooms the room; at either limit the wheel scrolls the page.
+    const onWheel = (e: WheelEvent) => {
+      const z = zoom.current;
+      const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z.target * Math.exp(-e.deltaY * 0.0015)));
+      if (next === z.target) return;
+      e.preventDefault();
+      z.target = next;
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [gl]);
 
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement);
@@ -254,7 +302,19 @@ function CameraRig() {
     return () => c.dispose();
   }, [camera, gl]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    // Framing: fitted zoom and offset, times the wheel zoom; ease the turn.
+    const dt = Math.min(delta, 0.05);
+    const z = zoom.current;
+    z.now += (z.target - z.now) * (1 - Math.exp(-dt * 10));
+    sway.x += (sway.tx - sway.x) * (1 - Math.exp(-dt * 4));
+    const cam = camera as OrthographicCamera;
+    const { width: w, height: h } = size;
+    const f = fit.current;
+    cam.zoom = f.zoom * z.now;
+    cam.setViewOffset(w, h, f.ox, f.oy, w, h);
+    cam.updateProjectionMatrix();
+
     const c = controls.current;
     if (!c) return;
     if (c.enabled) {
@@ -291,7 +351,9 @@ export default function Diorama() {
       camera={{ position: [14, 12, 14], near: 0.1, far: 100, zoom: 100 }}
       gl={{ antialias: true, preserveDrawingBuffer: true }}
     >
-      <Scene />
+      <Sway>
+        <Scene />
+      </Sway>
       <CameraRig />
     </Canvas>
   );

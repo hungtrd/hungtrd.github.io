@@ -292,22 +292,6 @@ h2 {
   border-color: var(--accent);
   color: var(--on-accent);
 }
-.scroll-hint {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.scroll-hint svg {
-  animation: bob 1.8s ease-in-out infinite;
-}
-@keyframes bob {
-  50% {
-    transform: translateY(4px);
-  }
-}
 .avatar {
   border-radius: 50%;
   border: 3px solid var(--line);
@@ -449,9 +433,6 @@ h2 {
   }
   .avatar-lg {
     display: none;
-  }
-  .scroll-hint {
-    margin-top: 8px;
   }
   .sheet,
   .sheet-2 {

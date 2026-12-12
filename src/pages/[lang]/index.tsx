@@ -9,7 +9,7 @@ export default async function Home({ lang }: { lang: string }) {
   return (
     <>
       <title>Hung Tran</title>
-      <Hero scroll={s.scroll}>
+      <Hero>
         <p className="hello">{s.hello}</p>
         <div className="id">
           <img className="avatar avatar-sm" src="/avatar.png" alt={s.avatar} />

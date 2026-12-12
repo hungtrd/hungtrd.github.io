@@ -69,7 +69,6 @@ export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   chair(g);
   const screen = laptop(g);
   const steam = mug(g);
-  notebook(g);
   succulent(g, 4, 60); // on the window sill
   monstera(g, 72, 84);
   const floorLampAt = akari(g, 82, 78); // paper lantern beside the monstera
@@ -603,26 +602,16 @@ function laptop(g: VoxelGrid): [number, number, number] {
   lines.forEach(([c, a, b], i) => {
     for (let x = a; x <= b; x++) g.set(x, 26 - i * 2, 64, c, "glow");
   });
-  // Stickers on the back of the lid.
-  g.box(13, 24, 66, 14, 25, 66, P.code2);
-  g.box(18, 21, 66, 19, 22, 66, P.code1);
   return [16.5, 24, 61];
 }
 
 function mug(g: VoxelGrid): [number, number, number] {
-  // Beside the laptop, on the side facing the viewer.
-  g.box(22, 19, 58, 25, 19, 61, P.ceramicShade); // saucer
-  g.box(22, 20, 58, 24, 23, 60, P.ceramic);
-  g.set(23, 23, 59, P.coffee);
-  g.box(25, 21, 59, 25, 22, 59, P.ceramic); // handle
-  return [23.5, 24, 59.5];
-}
-
-function notebook(g: VoxelGrid) {
-  g.box(11, 19, 66, 15, 19, 69, P.ceramic);
-  g.box(11, 19, 66, 11, 19, 69, P.red);
-  for (const x of [13, 15]) g.box(x, 19, 67, x, 19, 68, P.ceramicShade);
-  g.box(12, 20, 68, 15, 20, 68, P.black); // pen
+  // Beside the laptop lid, out of the camera's line to the right arm.
+  g.box(22, 19, 61, 25, 19, 64, P.ceramicShade); // saucer
+  g.box(22, 20, 61, 24, 23, 63, P.ceramic);
+  g.set(23, 23, 62, P.coffee);
+  g.box(25, 21, 62, 25, 22, 62, P.ceramic); // handle
+  return [23.5, 24, 62.5];
 }
 
 function succulent(g: VoxelGrid, x: number, z: number) {
