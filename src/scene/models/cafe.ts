@@ -21,6 +21,7 @@ export type CafeAnchors = {
   screen: [number, number, number];
   steam: [number, number, number];
   pos: [number, number, number];
+  floorLamp: [number, number, number];
 };
 
 type R = () => number;
@@ -70,11 +71,12 @@ export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   const steam = mug(g);
   notebook(g);
   succulent(g, 4, 60); // on the window sill
-  monstera(g, 82, 74);
+  monstera(g, 72, 84);
+  const floorLampAt = akari(g, 82, 78); // paper lantern beside the monstera
   snakePlant(g, r, 7, 83); // under the picture on the left wall
   basketPlant(g, r, 89, 26);
 
-  return { grid: g, anchors: { lamps, screen, steam, pos } };
+  return { grid: g, anchors: { lamps, screen, steam, pos, floorLamp: floorLampAt } };
 }
 
 // ---------------------------------------------------------------- room shell
@@ -654,8 +656,8 @@ function leafBlob(g: VoxelGrid, r: R, cx: number, cy: number, cz: number, rad: n
  * viewer, which keeps the heart shape and the side splits readable.
  */
 function monstera(g: VoxelGrid, cx: number, cz: number) {
-  g.cylinder(cx, cz, 1, 9, 4, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
-  g.cylinder(cx, cz, 9, 9, 3, P.soil);
+  g.cylinder(cx, cz, 1, 7, 4, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
+  g.cylinder(cx, cz, 7, 7, 3, P.soil);
   const inRoom = (x: number, z: number) => x >= 3 && z >= 3 && x < ROOM.w && z < ROOM.d;
   // Direction toward the default camera (azimuth 45 deg, ~26 deg above the floor).
   const cam = [0.636, 0.438, 0.636];
@@ -671,17 +673,17 @@ function monstera(g: VoxelGrid, cx: number, cz: number) {
   // Angle a: 0 points +x, PI/2 points +z (toward the viewer).
   // Spread mostly across the view (screen left/right) so blades don't stack.
   const leaves = [
-    { a: -0.75, top: 26, len: 12 },
-    { a: 2.3, top: 23, len: 12 },
-    { a: 0.8, top: 18, len: 10 },
-    { a: 3.9, top: 31, len: 11 },
+    { a: -0.75, top: 22, len: 11 },
+    { a: 2.3, top: 19, len: 11 },
+    { a: 0.8, top: 15, len: 9 },
+    { a: 3.9, top: 26, len: 10 },
   ];
   leaves.forEach(({ a, top, len }, li) => {
     const tint = li % 2 === 0 ? 0 : -0.05; // neighbouring leaves differ a little
     const [dx, dz] = [Math.cos(a), Math.sin(a)];
     const out = 2;
     // Stem: up from the soil, leaning out at the top.
-    for (let y = 10; y <= top; y++) {
+    for (let y = 8; y <= top; y++) {
       const k = Math.max(0, (y - (top - 6)) / 6);
       const x = cx + Math.round(dx * out * k);
       const z = cz + Math.round(dz * out * k);
@@ -726,6 +728,24 @@ function monstera(g: VoxelGrid, cx: number, cz: number) {
 }
 
 /**
+ * Akari: a low round paper lantern on a small wooden foot, glowing at night.
+ * Returns where its light sits.
+ */
+function akari(g: VoxelGrid, cx: number, cz: number): [number, number, number] {
+  const washi = 0xf7ecd6;
+  const rib = 0xe6d3b0;
+  g.cylinder(cx, cz, 1, 1, 1.5, P.woodDark);
+  const [y0, y1] = [2, 10];
+  const mid = (y0 + y1) / 2;
+  for (let y = y0; y <= y1; y++) {
+    const t = (y - mid) / ((y1 - y0) / 2 + 0.6);
+    const r = 3.8 * Math.sqrt(Math.max(0, 1 - t * t));
+    g.cylinder(cx, cz, y, y, r, y % 3 === 0 ? rib : washi, { layer: "glow", jitter: 0.01 });
+  }
+  return [cx + 0.5, 6, cz + 0.5];
+}
+
+/**
  * Small snake plant in a terracotta pot: upright pointed blades with yellow
  * edges, about half the monstera's height.
  */
@@ -759,8 +779,8 @@ function snakePlant(g: VoxelGrid, r: R, cx: number, cz: number) {
 }
 
 function basketPlant(g: VoxelGrid, r: R, cx: number, cz: number) {
-  g.cylinder(cx, cz, 1, 9, 4, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
-  g.cylinder(cx, cz, 9, 9, 3, P.soil);
+  g.cylinder(cx, cz, 1, 7, 4, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
+  g.cylinder(cx, cz, 7, 7, 3, P.soil);
   g.box(cx, 10, cz, cx, 22, cz, P.woodDark);
   leafBlob(g, r, cx, 21, cz, 5);
   leafBlob(g, r, cx - 2, 28, cz + 1, 5);
