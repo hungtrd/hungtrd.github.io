@@ -72,6 +72,7 @@ export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   notebook(g);
   succulent(g, 4, 60); // on the window sill
   monstera(g, 82, 74);
+  snakePlant(g, r, 7, 83); // under the picture on the left wall
   basketPlant(g, r, 89, 26);
 
   return { grid: g, anchors: { lamps, screen, steam, pos } };
@@ -733,6 +734,39 @@ function monstera(g: VoxelGrid, cx: number, cz: number) {
       }
     }
   });
+}
+
+/**
+ * Small snake plant in a terracotta pot: upright pointed blades with yellow
+ * edges, about half the monstera's height.
+ */
+function snakePlant(g: VoxelGrid, r: R, cx: number, cz: number) {
+  g.cylinder(cx, cz, 1, 5, 3, (_x, y) => (y === 5 ? P.potDark : P.pot));
+  g.cylinder(cx, cz, 5, 5, 2, P.soil);
+  const edge = 0xb7c25e;
+  const blades = [
+    [0, 0, 15],
+    [-1, 1, 12],
+    [1, -1, 13],
+    [1, 1, 10],
+    [-1, -1, 11],
+    [-2, 0, 9],
+    [2, 0, 11],
+  ];
+  for (const [dx, dz, h] of blades) {
+    const lean = r() > 0.5 ? 1 : -1;
+    for (let y = 6; y <= h; y++) {
+      // Lean a little outward toward the tip; narrow to a point.
+      const k = (y - 6) / (h - 6);
+      const x = cx + dx + Math.round(Math.sign(dx) * k);
+      const z = cz + dz + Math.round(Math.sign(dz || lean) * k * 0.6);
+      const tip = y === h;
+      g.setJ(x, y, z, tip ? P.leaf : (y + dx) % 3 === 0 ? P.leafDeep : P.leafDark, 0.04);
+      // A thin pale edge on alternate rows, leaf-coloured in between.
+      if (!tip && y < h - 1)
+        g.setJ(x + (dx >= 0 ? 1 : -1), y, z, y % 2 === 0 ? edge : P.leaf, 0.04);
+    }
+  }
 }
 
 function basketPlant(g: VoxelGrid, r: R, cx: number, cz: number) {
