@@ -1,0 +1,244 @@
+:root {
+  --bg: #f4ead9;
+  --bg-soft: #fbf4e8;
+  --text: #3b2a20;
+  --muted: #8a7462;
+  --accent: #c9744a;
+  --line: #e3d3bb;
+  --header: rgba(244, 234, 217, 0.82);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #1f1915;
+  --bg-soft: #2a221d;
+  --text: #f0e2cf;
+  --muted: #b39d87;
+  --accent: #f0a868;
+  --line: #3b3029;
+  --header: rgba(31, 25, 21, 0.82);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Nunito", system-ui, sans-serif;
+  line-height: 1.6;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  background: var(--header);
+}
+.nav {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+}
+.logo {
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+.logo:hover {
+  text-decoration: none;
+}
+.logo-cup {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+.logo:hover .logo-cup {
+  transform: rotate(-15deg);
+}
+.nav-links {
+  display: flex;
+  gap: 0.9rem;
+  flex: 1;
+}
+.nav-links a {
+  color: var(--text);
+  padding: 0.1rem 0.35rem;
+  border-radius: 6px;
+}
+.nav-links a.active {
+  background: var(--accent);
+  color: var(--bg);
+}
+.nav-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.pill {
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--line);
+}
+.pill:hover {
+  text-decoration: none;
+  filter: brightness(0.95);
+}
+.icon-moon,
+:root.dark .icon-sun {
+  display: none;
+}
+:root.dark .icon-moon {
+  display: inline;
+}
+
+/* Layout */
+.main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+.scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+  max-height: 600px;
+  margin: 0 auto -1.5rem;
+}
+.scene canvas {
+  touch-action: pan-y;
+}
+.scene-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Content */
+.hello {
+  position: relative;
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 0.8rem 1rem;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.profile {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.name {
+  font-family: "Pixelify Sans", monospace;
+  font-size: 2.2rem;
+  margin: 0;
+  line-height: 1.2;
+}
+.role {
+  margin: 0;
+  color: var(--muted);
+}
+.avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  background: var(--bg-soft);
+}
+.section {
+  margin-top: 1.8rem;
+}
+.section-title {
+  font-family: "Pixelify Sans", monospace;
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  border-bottom: 4px solid var(--accent);
+}
+.section p {
+  margin: 0.4rem 0;
+  text-align: justify;
+}
+.timeline,
+.links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline b {
+  margin-right: 0.8rem;
+}
+.links li {
+  margin: 0.2rem 0;
+}
+.muted,
+.empty {
+  color: var(--muted);
+}
+.empty {
+  font-style: italic;
+}
+.footer {
+  margin-top: 3rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .nav {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .nav-tools {
+    margin-left: auto;
+  }
+}
