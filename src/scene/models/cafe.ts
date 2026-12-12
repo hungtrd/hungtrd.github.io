@@ -25,6 +25,9 @@ export type CafeAnchors = {
 
 type R = () => number;
 
+/** How far (in voxels) the counters are lowered from their drawn height. */
+const BAR_DROP = 2;
+
 export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   const g = new VoxelGrid();
   const r = rng(42);
@@ -40,17 +43,23 @@ export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   frame(g, "back", 31, 30, 36, 38, [P.leafLight, P.glass, P.woodLight]);
   frame(g, "left", 78, 30, 88, 40, [P.rugB, P.code1, P.glass]);
   backsplash(g);
-  backCounter(g);
   shelves(g, r);
-  espressoMachine(g);
-  grinder(g, r);
-  beanJars(g, r);
-  frontCounter(g);
-  pastryCase(g);
-  const pos = posTablet(g);
-  pourOver(g);
-  kettle(g);
-  tipJar(g, r);
+  // Both counters and everything on them sit BAR_DROP lower than they were
+  // drawn, so the bar doesn't feel top-heavy.
+  let pos: [number, number, number] = [0, 0, 0];
+  g.at(0, -BAR_DROP, 0, () => {
+    backCounter(g);
+    espressoMachine(g);
+    grinder(g, r);
+    beanJars(g, r);
+    frontCounter(g);
+    pastryCase(g);
+    const p = posTablet(g);
+    pos = [p[0], p[1] - BAR_DROP, p[2]];
+    pourOver(g);
+    kettle(g);
+    tipJar(g, r);
+  });
   beams(g);
   const lamps = pendantLamps(g);
   fairyLights(g);
@@ -218,26 +227,27 @@ function frame(
 function backsplash(g: VoxelGrid) {
   // Subway tiles: 4 wide, 2 tall, staggered, with grout lines.
   for (let x = 38; x <= 93; x++)
-    for (let y = 27; y <= 42; y++) {
-      const row = Math.floor((y - 27) / 2);
-      const grout = (y - 27) % 2 === 1 || (x + (row % 2) * 2) % 4 === 0;
+    for (let y = 27 - BAR_DROP; y <= 42; y++) {
+      const row = Math.floor((y - 27 + BAR_DROP) / 2);
+      const grout = (y - 27 + BAR_DROP) % 2 === 1 || (x + (row % 2) * 2) % 4 === 0;
       g.setJ(x, y, 3, grout ? P.grout : P.tile, 0.01);
     }
 }
 
 function backCounter(g: VoxelGrid) {
   // Cabinets with door panels and handles.
+  // Drawn from 1 + BAR_DROP so it still meets the floor once lowered.
   g.box(
     38,
-    1,
+    1 + BAR_DROP,
     3,
     93,
     24,
     15,
     (x, y) => {
       const door = (x - 38) % 11;
-      if (y <= 2) return P.woodDark;
-      if (door === 0 || y === 3 || y === 24) return P.wood;
+      if (y <= 2 + BAR_DROP) return P.woodDark;
+      if (door === 0 || y === 3 + BAR_DROP || y === 24) return P.wood;
       return P.woodLight;
     },
     { jitter: 0.02 },
@@ -348,15 +358,16 @@ function beanJars(g: VoxelGrid, r: R) {
 
 function frontCounter(g: VoxelGrid) {
   // Fluted front: alternating pale and light slats, two voxels each.
+  // Drawn from 1 + BAR_DROP so it still meets the floor once lowered.
   g.box(
     44,
-    1,
+    1 + BAR_DROP,
     36,
     93,
     25,
     46,
     (x, y, z) => {
-      if (y <= 2) return P.woodDark;
+      if (y <= 2 + BAR_DROP) return P.woodDark;
       const a = z === 46 ? x : z;
       return Math.floor(a / 2) % 2 === 0 ? P.woodPale : P.woodLight;
     },
