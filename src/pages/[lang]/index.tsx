@@ -16,7 +16,10 @@ export default async function Home({ lang }: { lang: string }) {
           <img className="avatar avatar-sm" src="/avatar.png" alt={s.avatar} />
           <div>
             <h1 className="name">Hung Tran</h1>
-            <p className="role">{s.role}</p>
+            <p className="role">
+              {s.role}
+              <span className="tagline">{s.tagline}</span>
+            </p>
           </div>
         </div>
         <div className="cta">
