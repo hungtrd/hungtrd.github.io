@@ -559,11 +559,11 @@ function rug(g: VoxelGrid) {
 /** Round café table pushed against the window, its top level with the sill. */
 function table(g: VoxelGrid) {
   const [cx, cz] = [15, 62];
-  g.cylinder(cx, cz, 19, 19, 8, (x, _y, z) =>
+  g.cylinder(cx, cz, 18, 18, 8, (x, _y, z) =>
     Math.hypot(x - cx, z - cz) > 7.2 ? P.woodDark : P.woodLight,
   );
-  g.cylinder(cx, cz, 18, 18, 7, P.wood);
-  g.cylinder(cx, cz, 2, 17, 1.5, P.black);
+  g.cylinder(cx, cz, 17, 17, 7, P.wood);
+  g.cylinder(cx, cz, 2, 16, 1.5, P.black);
   g.cylinder(cx, cz, 1, 1, 2.5, P.black);
 }
 
@@ -584,12 +584,12 @@ function chair(g: VoxelGrid) {
 
 function laptop(g: VoxelGrid): [number, number, number] {
   // Base with keyboard; the lid stands at the far side, screen facing the sitter.
-  g.box(10, 20, 56, 20, 20, 63, P.steel);
+  g.box(10, 19, 56, 20, 19, 63, P.steel);
   for (let x = 11; x <= 19; x++)
-    for (let z = 57; z <= 60; z++) if ((x + z) % 2 === 0) g.set(x, 20, z, P.steelDark);
-  g.box(13, 20, 61, 17, 20, 62, P.steel); // trackpad
-  g.box(10, 21, 65, 20, 28, 65, P.steel);
-  g.box(10, 21, 64, 20, 28, 64, P.screenDark);
+    for (let z = 57; z <= 60; z++) if ((x + z) % 2 === 0) g.set(x, 19, z, P.steelDark);
+  g.box(13, 19, 61, 17, 19, 62, P.steel); // trackpad
+  g.box(10, 20, 65, 20, 27, 65, P.steel);
+  g.box(10, 20, 64, 20, 27, 64, P.screenDark);
   // Code on screen.
   const lines = [
     [P.code1, 11, 16],
@@ -598,27 +598,28 @@ function laptop(g: VoxelGrid): [number, number, number] {
     [P.code3, 11, 14],
   ] as const;
   lines.forEach(([c, a, b], i) => {
-    for (let x = a; x <= b; x++) g.set(x, 27 - i * 2, 64, c, "glow");
+    for (let x = a; x <= b; x++) g.set(x, 26 - i * 2, 64, c, "glow");
   });
   // Stickers on the back of the lid.
-  g.box(12, 25, 66, 13, 26, 66, P.code2);
-  g.box(17, 22, 66, 18, 23, 66, P.code1);
-  return [15.5, 25, 61];
+  g.box(12, 24, 66, 13, 25, 66, P.code2);
+  g.box(17, 21, 66, 18, 22, 66, P.code1);
+  return [15.5, 24, 61];
 }
 
 function mug(g: VoxelGrid): [number, number, number] {
-  g.box(19, 20, 57, 22, 20, 60, P.ceramicShade); // saucer
-  g.box(19, 21, 58, 21, 24, 60, P.ceramic);
-  g.set(20, 24, 59, P.coffee);
-  g.box(22, 22, 59, 22, 23, 59, P.ceramic); // handle
-  return [20.5, 25, 59.5];
+  // Behind the laptop, so its steam rises clear of the owner's face.
+  g.box(16, 19, 66, 19, 19, 69, P.ceramicShade); // saucer
+  g.box(16, 20, 66, 18, 23, 68, P.ceramic);
+  g.set(17, 23, 67, P.coffee);
+  g.box(19, 21, 67, 19, 22, 67, P.ceramic); // handle
+  return [17.5, 24, 67.5];
 }
 
 function notebook(g: VoxelGrid) {
-  g.box(12, 20, 66, 17, 20, 69, P.ceramic);
-  g.box(12, 20, 66, 12, 20, 69, P.red);
-  for (const x of [14, 16]) g.box(x, 20, 67, x, 20, 68, P.ceramicShade);
-  g.box(13, 21, 68, 16, 21, 68, P.black); // pen
+  g.box(9, 19, 64, 13, 19, 67, P.ceramic);
+  g.box(9, 19, 64, 9, 19, 67, P.red);
+  for (const x of [11, 13]) g.box(x, 19, 65, x, 19, 66, P.ceramicShade);
+  g.box(10, 20, 66, 13, 20, 66, P.black); // pen
 }
 
 function succulent(g: VoxelGrid, x: number, z: number) {

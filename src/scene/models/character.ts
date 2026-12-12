@@ -40,8 +40,8 @@ export function buildCharacter(): {
     body.box(xo, 20, -1, xo + 1, 22, 1, P.tee); // sleeve
     body.box(xo, 16, -1, xo + 1, 19, 1, P.skin); // upper arm
     const xf = s > 0 ? 3 : -5;
-    body.box(xf, 20, 1, xf + 2, 20, 6, P.skin); // forearm
-    body.box(xf - s, 21, 7, xf + 1 - s, 21, 9, P.skin); // hand
+    body.box(xf, 19, 1, xf + 2, 19, 6, P.skin); // forearm
+    body.box(xf - s, 20, 7, xf + 1 - s, 20, 9, P.skin); // hand
   }
 
   // Head: 11 wide, 10 tall, 10 deep, with bevelled front corners.
@@ -51,47 +51,46 @@ export function buildCharacter(): {
     head.remove(5, y, 5);
   }
 
-  // Hair: cap over top and back, sides, a bit of volume, fringe.
+  // Hair: a close-cropped cap hugging the skull, with a short side-swept fringe.
   const hair = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) =>
     head.box(x0, y0, z0, x1, y1, z1, (x, y) => ((x + y) % 7 === 0 ? P.hairShine : P.hair), {
       jitter: 0.03,
     });
-  hair(-5, 31, -4, 5, 33, 5); // top
-  hair(-4, 34, -3, 4, 34, 3); // crown
-  hair(-5, 25, -5, 5, 34, -5); // back
-  hair(-5, 28, -4, -5, 32, 3); // sides
-  hair(5, 28, -4, 5, 32, 3);
-  hair(-6, 30, -4, -6, 33, 2); // volume over the ears
-  hair(6, 30, -4, 6, 33, 2);
-  hair(-5, 26, 2, -5, 27, 3); // sideburns
-  hair(5, 26, 2, 5, 27, 3);
-  hair(-5, 30, 6, 5, 32, 6); // fringe
-  for (const x of [-4, -1, 2]) head.set(x, 29, 6, P.hair);
+  hair(-5, 31, -4, 5, 32, 5); // top of the skull
+  hair(-4, 33, -3, 4, 33, 4); // a single rounded layer on top
+  hair(-5, 26, -5, 5, 32, -5); // back
+  hair(-5, 29, -4, -5, 30, 2); // sides, ending above the ears
+  hair(5, 29, -4, 5, 30, 2);
+  hair(-5, 31, 6, 5, 32, 6); // fringe
+  hair(1, 30, 6, 4, 30, 6); // swept to one side
 
   // Ears.
   head.box(-6, 26, -1, -6, 27, 0, P.skinShade);
   head.box(6, 26, -1, 6, 27, 0, P.skinShade);
 
-  // Eyes, mouth, blush.
-  head.box(-3, 26, 5, -3, 27, 5, P.eye);
-  head.box(3, 26, 5, 3, 27, 5, P.eye);
+  // Mouth and blush.
   head.set(0, 24, 5, P.mouth);
   head.set(-4, 24, 5, P.blush);
   head.set(4, 24, 5, P.blush);
 
-  // Black-rimmed glasses, one voxel off the face: two 4x4 rims and a bridge.
-  for (const xl of [-4, 1]) {
+  // Thin black-rimmed glasses, flush with the face: a top bar and side posts
+  // per lens (open at the bottom), each framing one eye and a glint, a bridge,
+  // and temples running back to the ears.
+  for (const [xl, eye, glint] of [
+    [-4, -3, -2],
+    [1, 3, 2],
+  ] as const) {
     for (let x = xl; x <= xl + 3; x++)
-      for (let y = 25; y <= 28; y++) {
-        const ring = x === xl || x === xl + 3 || y === 25 || y === 28;
-        if (ring) head.set(x, y, 6, P.glassesFrame);
+      for (let y = 26; y <= 27; y++) {
+        const ring = (x === xl || x === xl + 3) && y === 26 ? true : y === 27;
+        if (ring) head.set(x, y, 5, P.glassesFrame);
       }
+    head.set(eye, 26, 5, P.eye);
+    head.set(glint, 26, 5, P.glint);
   }
-  head.set(-2, 27, 6, P.glint);
-  head.set(2, 27, 6, P.glint);
-  head.set(0, 27, 6, P.glassesFrame); // bridge
-  head.box(-6, 28, 0, -6, 28, 6, P.glassesFrame); // temples
-  head.box(6, 28, 0, 6, 28, 6, P.glassesFrame);
+  head.set(0, 27, 5, P.glassesFrame); // bridge
+  head.box(-5, 27, 0, -5, 27, 4, P.glassesFrame); // temples
+  head.box(5, 27, 0, 5, 27, 4, P.glassesFrame);
 
   return { body, head, headPivot: [0, 23, 0] };
 }
