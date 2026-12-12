@@ -218,10 +218,17 @@ function CameraRig() {
     // The hero text sits bottom-left: on wide screens push the room right,
     // on tall ones push it up.
     // Matches the layout breakpoint in styles.css.
-    const wide = w > 860 && w / h > 1.15;
+    // Must match the CSS breakpoint exactly, whatever the aspect ratio.
+    const wide = w > 860;
     if (wide) {
-      cam.zoom = Math.min(w / 9.2, h / 7.4);
-      cam.setViewOffset(w, h, -w * 0.13, -h * 0.02, w, h);
+      // Fit the room into the hero band (--hero-h in styles.css), right of
+      // the text, so the cards below fit on the first screen.
+      const band = Math.min(Math.max(480, h * 0.64), 760);
+      // Centre the room 64% across the 1180px content column (.hero, .sheet).
+      const pad = Math.max(48, (w - 1180) / 2);
+      const centreX = pad + (w - 2 * pad) * 0.64;
+      cam.zoom = Math.min((band - 20) / 6.9, (w * 0.5) / 7.3);
+      cam.setViewOffset(w, h, w / 2 - centreX, h / 2 - (band / 2 + 50), w, h);
     } else {
       // Under the two-row header, with the hero text right below it.
       cam.zoom = w / 7.6;
