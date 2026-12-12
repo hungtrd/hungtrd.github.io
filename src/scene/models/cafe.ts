@@ -22,6 +22,7 @@ export type CafeAnchors = {
   steam: [number, number, number];
   pos: [number, number, number];
   floorLamp: [number, number, number];
+  candle: [number, number, number];
 };
 
 type R = () => number;
@@ -74,8 +75,12 @@ export function buildCafe(): { grid: VoxelGrid; anchors: CafeAnchors } {
   const floorLampAt = akari(g, 82, 78); // paper lantern beside the monstera
   snakePlant(g, r, 7, 83); // under the picture on the left wall
   basketPlant(g, r, 89, 26);
+  const candleAt = bookshelf(g, r, SHELF); // under the chalkboard, back-left corner
 
-  return { grid: g, anchors: { lamps, screen, steam, pos, floorLamp: floorLampAt } };
+  return {
+    grid: g,
+    anchors: { lamps, screen, steam, pos, floorLamp: floorLampAt, candle: candleAt },
+  };
 }
 
 // ---------------------------------------------------------------- room shell
@@ -506,6 +511,11 @@ function fairyLights(g: VoxelGrid) {
 }
 
 /** Macramé planter: four cords converge from the pot rim to a hook on a beam. */
+/**
+ * A round terracotta pot hanging from the joist hook on three cords that
+ * gather into one drop, with a compact tuft on top and a few tidy vines
+ * trailing on the side facing the room.
+ */
 function hangingPlant(
   g: VoxelGrid,
   r: R,
@@ -515,45 +525,48 @@ function hangingPlant(
   hook: [number, number, number],
 ) {
   const [hx, hy, hz] = hook;
+  const potR = 4;
+  const rim = yPot + 4;
+  // Three cords from the rim to a knot, then a single drop to the hook.
+  const knot = rim + 6;
   for (const [dx, dz] of [
-    [-3, 0],
-    [3, 0],
-    [0, -3],
-    [0, 3],
-  ]) {
-    for (let y = yPot + 5; y <= hy; y++) {
-      const k = (y - (yPot + 5)) / (hy - (yPot + 5));
-      g.set(
-        Math.round((x + dx) * (1 - k) + hx * k),
-        y,
-        Math.round((z + dz) * (1 - k) + hz * k),
-        P.rope,
-      );
+    [-potR, -1],
+    [potR - 1, -2],
+    [0, potR],
+  ])
+    for (let y = rim; y <= knot; y++) {
+      const k = (y - rim) / (knot - rim);
+      g.set(Math.round(x + dx * (1 - k)), y, Math.round(z + dz * (1 - k)), P.rope);
     }
+  for (let y = knot; y <= hy; y++) {
+    const k = (y - knot) / (hy - knot);
+    g.set(Math.round(x + (hx - x) * k), y, Math.round(z + (hz - z) * k), P.rope);
   }
   g.set(hx, hy, hz, P.steelDeep);
-  g.cylinder(x, z, yPot, yPot + 4, 3, (_x, y) => (y % 2 === 0 ? P.basket : P.basketDark));
-  g.cylinder(x, z, yPot + 4, yPot + 4, 2, P.soil);
-  // Trailing vines.
-  for (let i = 0; i < 9; i++) {
-    const a = r() * Math.PI * 2;
-    const len = 4 + Math.floor(r() * 10);
-    let vx = x + Math.round(Math.cos(a) * 3);
-    let vz = z + Math.round(Math.sin(a) * 3);
-    for (let y = yPot + 5; y > yPot + 5 - len; y--) {
-      g.setJ(vx, y, vz, r() > 0.4 ? P.leaf : P.leafLight, 0.06);
-      if (r() > 0.7) vx += Math.sign(Math.cos(a));
-      if (r() > 0.7) vz += Math.sign(Math.sin(a));
+
+  // Pot with a darker rim and a narrower base, filled with soil.
+  g.cylinder(x, z, yPot, rim, potR, (_x, y) => (y === rim ? P.potDark : P.pot), { jitter: 0.02 });
+  g.cylinder(x, z, yPot, yPot, potR - 1, P.potDark);
+  g.cylinder(x, z, rim, rim, potR - 1, P.soil);
+
+  // A compact tuft on top.
+  for (let dx = -2; dx <= 2; dx++)
+    for (let dz = -2; dz <= 2; dz++)
+      if (Math.abs(dx) + Math.abs(dz) <= 3 && r() > 0.25)
+        g.setJ(x + dx, rim + 1 + (Math.abs(dx) + Math.abs(dz) < 2 ? 1 : 0), z + dz, P.leaf, 0.05);
+  // Trailing vines on the side facing the room: few, straight, tidy.
+  for (const [dx, dz, len] of [
+    [potR, 0, 9],
+    [2, potR - 1, 12],
+    [potR - 1, -2, 6],
+  ])
+    for (let i = 0; i < len; i++) {
+      const off = i > len / 2 ? 1 : 0; // drift out a little lower down
+      const vx = x + dx + Math.sign(dx) * off;
+      const vz = z + dz + Math.sign(dz) * off;
+      g.setJ(vx, rim - i, vz, i % 3 === 2 ? P.leafLight : P.leaf, 0.05);
+      if (i % 3 === 1) g.setJ(vx + Math.sign(dx || 1), rim - i, vz, P.leafLight, 0.05); // a leaf
     }
-  }
-  for (let i = 0; i < 20; i++)
-    g.setJ(
-      x - 3 + Math.floor(r() * 7),
-      yPot + 5 + Math.floor(r() * 2),
-      z - 3 + Math.floor(r() * 7),
-      P.leafLight,
-      0.06,
-    );
 }
 
 // ---------------------------------------------------------------- seating
@@ -714,6 +727,130 @@ function monstera(g: VoxelGrid, cx: number, cz: number) {
       }
     }
   });
+}
+
+type ShelfSpot = {
+  wall: "back" | "left";
+  u0: number; // start along the wall (x on the back wall, z on the left)
+  top: number; // y of the top board
+  tiers: [number, number][]; // [lowest, highest] y of each tier's books
+  decor: { frame: number; duck: number; candle: number }; // u of each item
+  decorW: number; // how far out from the wall the items stand
+};
+
+/** Under the chalkboard in the back-left corner, partly behind the bar. */
+const SHELF: ShelfSpot = {
+  wall: "back",
+  u0: 5,
+  top: 21,
+  tiers: [
+    [3, 7],
+    [9, 13],
+    [15, 20],
+  ],
+  decor: { candle: 8, duck: 15, frame: 21 },
+  decorW: 1,
+};
+
+/**
+ * A low bookcase against a wall: tiers in two bays, filled with books of
+ * mixed heights (some leaning, a few lying flat), with a small framed
+ * picture, a rubber duck and a candle on top. Coordinates are local: u runs
+ * along the wall, w out from it, so the spines face into the room. Returns
+ * where the candle flame is.
+ */
+function bookshelf(g: VoxelGrid, r: R, spot: ShelfSpot): [number, number, number] {
+  const L = 23; // length along the wall
+  const D = 6; // depth, 0..D out from the wall
+  const { u0, top, tiers } = spot;
+  const u1 = u0 + L - 1;
+  const mid = u0 + Math.floor(L / 2);
+  const w0 = 3; // the wall's inner face
+  const at = (u: number, w: number): [number, number] =>
+    spot.wall === "back" ? [u, w0 + w] : [w0 + w, u];
+  const box = (
+    ua: number,
+    ya: number,
+    wa: number,
+    ub: number,
+    yb: number,
+    wb: number,
+    c: number,
+    opts?: Parameters<VoxelGrid["box"]>[7],
+  ) => {
+    const [xa, za] = at(ua, wa);
+    const [xb, zb] = at(ub, wb);
+    g.box(Math.min(xa, xb), ya, Math.min(za, zb), Math.max(xa, xb), yb, Math.max(za, zb), c, opts);
+  };
+  const set = (u: number, y: number, w: number, c: number, layer?: "glow") => {
+    const [x, z] = at(u, w);
+    g.set(x, y, z, c, layer);
+  };
+
+  // Carcass: back panel, sides, middle divider, shelves and top.
+  box(u0, 1, 0, u1, top, 0, P.woodDark);
+  for (const u of [u0, mid, u1]) box(u, 1, 0, u, top, D, P.wood);
+  box(u0, 1, 0, u1, 2, D, P.wood);
+  for (const [, yb] of tiers.slice(0, -1)) box(u0, yb + 1, 0, u1, yb + 1, D, P.wood);
+  box(u0 - 1, top, 0, u1 + 1, top, D + 1, P.woodLight, { jitter: 0.02 });
+
+  const spines = [0x8c3b2e, 0x3f5e4a, 0xd9c7a0, 0x5a4636, 0xb5653a, 0x2f4660, 0xc9a25a, 0x6e2f3a];
+  const pick = () => spines[Math.floor(r() * spines.length)];
+  for (const [ya, yb] of tiers)
+    for (const [ua, ub] of [
+      [u0 + 1, mid - 1],
+      [mid + 1, u1 - 1],
+    ]) {
+      let u = ua;
+      // Leave a gap at the end of some bays, with a book leaning into it.
+      const end = ub - (r() < 0.5 ? 2 : 0);
+      while (u <= end) {
+        if (r() < 0.12 && end - u >= 4) {
+          // A short stack lying flat.
+          const n = 2 + Math.floor(r() * 2);
+          for (let i = 0; i < n; i++)
+            box(u, ya + i, 2, u + 3, ya + i, D - 1, pick(), { jitter: 0.03 });
+          u += 5;
+          continue;
+        }
+        const color = pick();
+        const wd = r() < 0.3 ? 2 : 1;
+        const h = Math.min(yb, ya + 2 + Math.floor(r() * (yb - ya)));
+        box(u, ya, 1, u + wd - 1, h, D - 1, color, { jitter: 0.03 });
+        if (h > ya + 2) set(u, h - 1, D - 1, shade(color, 0.25)); // spine label
+        u += wd;
+      }
+      if (end < ub) {
+        // Foot away from the upright, top resting on it.
+        const color = pick();
+        const h = yb - ya;
+        for (let i = 0; i < h; i++) set(end + (i < h / 2 ? 2 : 1), ya + i, D - 2, color);
+      }
+    }
+
+  // On top: a small framed picture, a rubber duck and a candle in a holder.
+  const y = top + 1;
+  const w = spot.decorW;
+  const { frame: fu, duck: du, candle: cu } = spot.decor;
+  box(fu, y, w, fu + 5, y + 5, w, P.woodDark);
+  box(fu + 1, y + 1, w, fu + 4, y + 4, w, P.glass);
+  box(fu + 1, y + 1, w, fu + 4, y + 1, w, P.leafLight);
+  set(fu + 3, y + 3, w, P.code1); // a sun
+
+  const duck = 0xf5c518;
+  const beak = 0xf08a24;
+  box(du, y, w + 1, du + 2, y + 1, w + 3, duck); // body
+  set(du + 1, y + 2, w + 1, duck); // tail
+  box(du, y + 2, w + 2, du + 2, y + 3, w + 3, duck); // head
+  box(du + 1, y + 2, w + 4, du + 1, y + 2, w + 4, beak); // beak, into the room
+  set(du, y + 3, w + 3, P.blackSoft); // eyes
+  set(du + 2, y + 3, w + 3, P.blackSoft);
+
+  box(cu, y, w + 1, cu + 2, y, w + 3, P.ceramicShade); // holder
+  box(cu + 1, y + 1, w + 2, cu + 1, y + 2, w + 2, P.ceramic); // candle
+  set(cu + 1, y + 3, w + 2, 0xffb347, "glow"); // flame
+  const [fx, fz] = at(cu + 1, w + 2);
+  return [fx + 0.5, y + 3.5, fz + 0.5];
 }
 
 /**

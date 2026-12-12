@@ -16,8 +16,8 @@ import { meshLayer, type VoxelGrid } from "./voxel";
 /** World units per voxel. The room ends up 4.8 units wide. */
 const UNIT = 0.05;
 const TARGET: [number, number, number] = [0, 1.25, 0];
-const REST_AZIMUTH = Math.PI / 4;
-const REST_POLAR = 1.12;
+const REST_AZIMUTH = 0.486; // a little towards the back wall, from 45°
+const REST_POLAR = 1.231;
 const DISTANCE = 20;
 const INTRO_SECONDS = 2.4;
 
@@ -163,6 +163,13 @@ function Scene() {
             position={toWorld(cafe.anchors.screen)}
             color={0x8fc8ff}
             intensity={1.2}
+            distance={1}
+            decay={1.5}
+          />
+          <pointLight
+            position={toWorld(cafe.anchors.candle)}
+            color={0xffa64d}
+            intensity={0.45}
             distance={1}
             decay={1.5}
           />
