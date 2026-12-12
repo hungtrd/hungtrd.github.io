@@ -214,7 +214,19 @@ function CameraRig() {
   // Fit the room to the canvas.
   useEffect(() => {
     const cam = camera as OrthographicCamera;
-    cam.zoom = Math.min(size.width / 7.3, size.height / 6.9);
+    const { width: w, height: h } = size;
+    // The hero text sits bottom-left: on wide screens push the room right,
+    // on tall ones push it up.
+    // Matches the layout breakpoint in styles.css.
+    const wide = w > 860 && w / h > 1.15;
+    if (wide) {
+      cam.zoom = Math.min(w / 9.2, h / 7.4);
+      cam.setViewOffset(w, h, -w * 0.13, -h * 0.02, w, h);
+    } else {
+      // Under the two-row header, with the hero text right below it.
+      cam.zoom = w / 7.6;
+      cam.setViewOffset(w, h, 0, h / 2 - (100 + cam.zoom * 3.45), w, h);
+    }
     cam.updateProjectionMatrix();
   }, [camera, size]);
 

@@ -1,13 +1,12 @@
 "use client";
 
 import { Link, useRouter } from "waku";
-import { isLang, type Lang, t } from "../i18n";
+import { isLang, LANGS, type Lang, t } from "../i18n";
 
 export function Header() {
   const { path } = useRouter();
   const [, seg, ...rest] = path.split("/");
   const lang: Lang = isLang(seg) ? seg : "en";
-  const other: Lang = lang === "en" ? "vi" : "en";
   const page = rest.join("/");
   const s = t(lang);
   const items = [
@@ -40,16 +39,53 @@ export function Header() {
           ))}
         </div>
         <div className="nav-tools">
-          <Link
-            to={`/${other}${page ? `/${page}` : ""}`}
-            className="pill"
-            onClick={() => localStorage.setItem("lang", other)}
+          <div className="seg" role="group" aria-label="Language">
+            {LANGS.map((code) => (
+              <Link
+                key={code}
+                to={`/${code}${page ? `/${page}` : ""}`}
+                className={code === lang ? "on" : undefined}
+                aria-current={code === lang ? "true" : undefined}
+                onClick={() => localStorage.setItem("lang", code)}
+              >
+                {code.toUpperCase()}
+              </Link>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            aria-label={s.toggleTheme}
           >
-            {other.toUpperCase()}
-          </Link>
-          <button type="button" className="pill" onClick={toggleTheme} aria-label={s.toggleTheme}>
-            <span className="icon-sun">☀</span>
-            <span className="icon-moon">☾</span>
+            <svg
+              className="icon-sun"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg>
+            <svg
+              className="icon-moon"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+            </svg>
           </button>
         </div>
       </nav>

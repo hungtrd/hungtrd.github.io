@@ -1,10 +1,21 @@
 import type { ReactNode } from "react";
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({
+  title,
+  aside,
+  children,
+}: {
+  title?: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="section">
-      <h3 className="section-title">{title}</h3>
-      {children}
+      <div className="section-body">
+        {title && <h2 className="section-title">{title}</h2>}
+        {children}
+      </div>
+      {aside}
     </section>
   );
 }

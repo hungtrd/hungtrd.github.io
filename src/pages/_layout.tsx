@@ -9,11 +9,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <>
       <link rel="icon" href="/favicon.ico" />
       <meta name="theme-color" content="#f4ead9" />
+      <SceneSlot />
       <Header />
       <main className="main">
-        <SceneSlot />
         {children}
-        <footer className="footer">© {new Date().getFullYear()} Hung Tran</footer>
+        <footer className="footer">
+          © {new Date().getFullYear()} Hung Tran. All rights reserved.
+        </footer>
       </main>
     </>
   );

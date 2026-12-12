@@ -14,7 +14,7 @@ export function SceneSlot() {
     </div>
   );
   return (
-    <div className="scene">
+    <div className="stage">
       {mounted ? (
         <Suspense fallback={loader}>
           <Diorama />
