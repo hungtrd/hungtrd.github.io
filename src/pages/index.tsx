@@ -1,9 +1,10 @@
 import { LangRedirect } from "../components/lang-redirect";
+import { Meta } from "../components/meta";
 
 export default async function RootPage() {
   return (
     <>
-      <title>Hung Tran</title>
+      <Meta lang="en" />
       <LangRedirect />
       <p className="empty">
         <a href="/en">English</a> · <a href="/vi">Tiếng Việt</a>
