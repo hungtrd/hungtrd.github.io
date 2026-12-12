@@ -664,8 +664,8 @@ function leafBlob(g: VoxelGrid, r: R, cx: number, cy: number, cz: number, rad: n
  * viewer, which keeps the heart shape and the side splits readable.
  */
 function monstera(g: VoxelGrid, cx: number, cz: number) {
-  g.cylinder(cx, cz, 1, 12, 5, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
-  g.cylinder(cx, cz, 12, 12, 4, P.soil);
+  g.cylinder(cx, cz, 1, 9, 4, (_x, y) => (y % 3 === 0 ? P.basketDark : P.basket));
+  g.cylinder(cx, cz, 9, 9, 3, P.soil);
   const inRoom = (x: number, z: number) => x >= 3 && z >= 3 && x < ROOM.w && z < ROOM.d;
   // Direction toward the default camera (azimuth 45 deg, ~26 deg above the floor).
   const cam = [0.636, 0.438, 0.636];
@@ -681,25 +681,24 @@ function monstera(g: VoxelGrid, cx: number, cz: number) {
   // Angle a: 0 points +x, PI/2 points +z (toward the viewer).
   // Spread mostly across the view (screen left/right) so blades don't stack.
   const leaves = [
-    { a: -0.75, top: 34, len: 18 },
-    { a: 2.3, top: 30, len: 18 },
-    { a: 0.8, top: 21, len: 14 },
-    { a: 3.9, top: 44, len: 15 },
-    { a: 1.6, top: 40, len: 13 },
+    { a: -0.75, top: 26, len: 12 },
+    { a: 2.3, top: 23, len: 12 },
+    { a: 0.8, top: 18, len: 10 },
+    { a: 3.9, top: 31, len: 11 },
   ];
   leaves.forEach(({ a, top, len }, li) => {
     const tint = li % 2 === 0 ? 0 : -0.05; // neighbouring leaves differ a little
     const [dx, dz] = [Math.cos(a), Math.sin(a)];
-    const out = 3;
+    const out = 2;
     // Stem: up from the soil, leaning out at the top.
-    for (let y = 13; y <= top; y++) {
+    for (let y = 10; y <= top; y++) {
       const k = Math.max(0, (y - (top - 6)) / 6);
       const x = cx + Math.round(dx * out * k);
       const z = cz + Math.round(dz * out * k);
       if (inRoom(x, z)) g.set(x, y, z, P.leafDeep);
     }
     // Walk along the midrib: pitch starts at +40 deg and droops to -40 deg.
-    const half = len * 0.45;
+    const half = len * 0.4;
     let m = [cx + dx * out, top, cz + dz * out];
     const step = 0.35;
     for (let u = 0; u <= len; u += step) {
