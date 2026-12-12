@@ -1,0 +1,491 @@
+:root {
+  --bg: #f4ead9;
+  --bg-soft: #fbf4e8;
+  --text: #3b2a20;
+  --muted: #8a7462;
+  --accent: #c9744a;
+  --on-accent: #fbf4e8;
+  --line: #e3d3bb;
+  --shadow: rgba(59, 42, 32, 0.14);
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: #1f1915;
+  --bg-soft: #2a221d;
+  --text: #f0e2cf;
+  --muted: #b39d87;
+  --accent: #f0a868;
+  --on-accent: #1f1915;
+  --line: #3b3029;
+  --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+p,
+h1,
+h2 {
+  margin: 0;
+}
+
+/* Header: transparent, over the scene; scrolls away with the page. */
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.nav {
+  height: 72px;
+  padding: 0 max(48px, calc((100vw - 1180px) / 2));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--text);
+  white-space: nowrap;
+  margin-right: 16px;
+}
+.logo:hover {
+  text-decoration: none;
+}
+.logo-cup {
+  flex: none;
+  transition: transform 0.3s ease;
+}
+/* A lighter cup outline so it reads on the dark background. */
+:root.dark {
+  --cup-outline: #a8876b;
+}
+.logo:hover .logo-cup {
+  transform: rotate(-15deg);
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.nav-links a {
+  color: var(--text);
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.nav-links a:hover {
+  text-decoration: none;
+  background: var(--line);
+}
+.nav-links a.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.seg {
+  display: flex;
+  background: var(--line);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seg a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--muted);
+}
+.seg a:hover {
+  text-decoration: none;
+  color: var(--text);
+}
+.seg a.on {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.icon-btn {
+  width: 44px;
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--line);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  filter: brightness(1.05);
+}
+/* Show the mode you would switch to. */
+.icon-sun,
+:root.dark .icon-moon {
+  display: none;
+}
+:root.dark .icon-sun {
+  display: block;
+}
+
+/* The diorama fills the viewport behind everything. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.stage canvas {
+  touch-action: pan-y;
+}
+@supports (animation-timeline: scroll()) {
+  /* Fade the scene back as the cards slide over it. */
+  .stage {
+    animation: stage-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 90vh;
+  }
+  @keyframes stage-fade {
+    to {
+      opacity: 0.3;
+      transform: scale(0.97);
+    }
+  }
+}
+.scene-loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.main {
+  position: relative;
+  z-index: 1;
+  /* Short pages keep the footer on the bottom edge of the screen. */
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* Drags on empty hero space reach the scene behind. */
+  pointer-events: none;
+}
+.main a,
+.main button,
+.sheet,
+.footer {
+  pointer-events: auto;
+}
+
+/* Hero: text on the left, vertically centred over the scene. The first
+   cards peek in at the bottom of the screen. */
+.hero {
+  /* Same band as the camera fit in diorama.tsx. */
+  min-height: clamp(480px, 64vh, 760px);
+  display: flex;
+  align-items: center;
+  padding: 72px max(48px, calc((100vw - 1180px) / 2)) 40px;
+}
+.hero-page {
+  min-height: clamp(480px, 64vh, 760px);
+}
+.hero-text {
+  width: 440px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hello {
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--bg-soft) 85%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 600;
+}
+.id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.name {
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 700;
+  font-size: 80px;
+  line-height: 1;
+  text-shadow: 0 2px 16px var(--bg);
+}
+.role {
+  font-size: 20px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.btn {
+  font-weight: 800;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+}
+.btn:hover {
+  text-decoration: none;
+  filter: brightness(1.05);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.avatar {
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  object-fit: cover;
+  flex: none;
+  background: var(--bg-soft);
+}
+.avatar-lg {
+  width: 96px;
+  height: 96px;
+}
+.avatar-sm {
+  display: none;
+  width: 64px;
+  height: 64px;
+}
+
+/* Cards that slide up over the scene. */
+.sheet {
+  /* Same column as the hero text. */
+  width: 100%;
+  max-width: calc(1180px + 96px);
+  /* Overlap the bottom of the scene a little, as in the design. */
+  margin: -40px auto 28px;
+  padding: 0 48px;
+  display: grid;
+  gap: 24px;
+  scroll-margin-top: 24px;
+}
+.sheet-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.section {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px 28px;
+  box-shadow: 0 -8px 30px var(--shadow);
+}
+.section-body {
+  flex: 1;
+  min-width: 0;
+}
+.section-title {
+  font-family: "Pixelify Sans", monospace;
+  font-weight: 600;
+  font-size: 22px;
+  display: inline-block;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  border-bottom: 4px solid var(--accent);
+}
+.timeline,
+.links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.timeline li {
+  display: flex;
+  gap: 16px;
+}
+.timeline b {
+  width: 56px;
+  color: var(--accent);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-weight: 700;
+}
+.links li {
+  padding: 8px 0;
+}
+.muted,
+.empty {
+  color: var(--muted);
+}
+.empty {
+  font-style: italic;
+}
+/* One compact row on the content column, under a thin rule. */
+.footer {
+  width: min(1180px, 100% - 96px);
+  /* Pushed to the bottom on short pages (.main is a flex column). */
+  margin: auto auto 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+}
+.footer-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Narrow screens: scene under the header, hero text right below it. */
+@media (max-width: 860px) {
+  .hero {
+    min-height: 0;
+    align-items: flex-start;
+    /* Header (~100px) plus the scene's height. */
+    padding: calc(100px + 90vw) 16px 0;
+  }
+  .hero-page {
+    padding-bottom: 8px;
+  }
+  .hero-text {
+    gap: 10px;
+  }
+  .hello {
+    font-size: 14px;
+    padding: 5px 12px;
+  }
+  .name {
+    font-size: 44px;
+  }
+  .role {
+    font-size: 15px;
+    margin-top: 4px;
+  }
+  .avatar-sm {
+    display: block;
+  }
+  .avatar-lg {
+    display: none;
+  }
+  .sheet,
+  .sheet-2 {
+    margin-top: 0;
+    grid-template-columns: 1fr;
+    padding: 24px 12px 0;
+    gap: 14px;
+  }
+  .section {
+    padding: 20px;
+  }
+  .section-title {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .links {
+    flex-direction: column;
+    gap: 0;
+  }
+  .links li {
+    padding: 10px 0;
+  }
+  .footer {
+    width: calc(100% - 24px);
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .nav {
+    height: auto;
+    padding: 10px 16px 4px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .logo {
+    font-size: 1.25rem;
+    flex: 1;
+  }
+  .nav-tools {
+    gap: 8px;
+  }
+  .seg a {
+    width: 40px;
+    height: 38px;
+  }
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    gap: 2px;
+    margin-left: -10px;
+  }
+  .nav-links a {
+    padding: 6px 10px;
+  }
+}
