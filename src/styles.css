@@ -71,6 +71,9 @@ h2 {
   gap: 16px;
 }
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: "Pixelify Sans", monospace;
   font-weight: 700;
   font-size: 1.5rem;
@@ -82,8 +85,12 @@ h2 {
   text-decoration: none;
 }
 .logo-cup {
-  display: inline-block;
+  flex: none;
   transition: transform 0.3s ease;
+}
+/* A lighter cup outline so it reads on the dark background. */
+:root.dark {
+  --cup-outline: #a8876b;
 }
 .logo:hover .logo-cup {
   transform: rotate(-15deg);
@@ -204,6 +211,10 @@ h2 {
 .main {
   position: relative;
   z-index: 1;
+  /* Short pages keep the footer on the bottom edge of the screen. */
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   /* Drags on empty hero space reach the scene behind. */
   pointer-events: none;
 }
@@ -317,9 +328,10 @@ h2 {
 /* Cards that slide up over the scene. */
 .sheet {
   /* Same column as the hero text. */
+  width: 100%;
   max-width: calc(1180px + 96px);
   /* Overlap the bottom of the scene a little, as in the design. */
-  margin: -40px auto 0;
+  margin: -40px auto 28px;
   padding: 0 48px;
   display: grid;
   gap: 24px;
@@ -386,11 +398,25 @@ h2 {
 .empty {
   font-style: italic;
 }
+/* One compact row on the content column, under a thin rule. */
 .footer {
-  padding: 28px;
-  text-align: center;
+  width: min(1180px, 100% - 96px);
+  /* Pushed to the bottom on short pages (.main is a flex column). */
+  margin: auto auto 0;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  flex-wrap: wrap;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
+}
+.footer-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Narrow screens: scene under the header, hero text right below it. */
@@ -447,6 +473,11 @@ h2 {
   }
   .links li {
     padding: 10px 0;
+  }
+  .footer {
+    width: calc(100% - 24px);
+    justify-content: center;
+    text-align: center;
   }
 }
 @media (max-width: 560px) {

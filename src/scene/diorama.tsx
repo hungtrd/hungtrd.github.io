@@ -226,9 +226,11 @@ function CameraRig() {
       const band = Math.min(Math.max(480, h * 0.64), 760);
       // Centre the room 64% across the 1180px content column (.hero, .sheet).
       const pad = Math.max(48, (w - 1180) / 2);
-      const centreX = pad + (w - 2 * pad) * 0.64;
-      cam.zoom = Math.min((band - 20) / 6.9, (w * 0.5) / 7.3);
-      cam.setViewOffset(w, h, w / 2 - centreX, h / 2 - (band / 2 + 50), w, h);
+      // A little larger than the band, so the name overlaps the room's left
+      // corner and the cards overlap its base: layered, not side by side.
+      const centreX = pad + (w - 2 * pad) * 0.62;
+      cam.zoom = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
+      cam.setViewOffset(w, h, w / 2 - centreX, h / 2 - (band / 2 + 62), w, h);
     } else {
       // Under the two-row header, with the hero text right below it.
       cam.zoom = w / 7.6;

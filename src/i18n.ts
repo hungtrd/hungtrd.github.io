@@ -29,6 +29,7 @@ export const dict = {
     avatar: "Hung Tran's voxel avatar",
     toggleTheme: "Toggle dark mode",
     footer: "All rights reserved.",
+    brewed: "Brewed in Vietnam",
     loading: "Brewing…",
   },
   vi: {
@@ -55,6 +56,7 @@ export const dict = {
     avatar: "Avatar voxel của Hung Tran",
     toggleTheme: "Bật/tắt chế độ tối",
     footer: "Bảo lưu mọi quyền.",
+    brewed: "Pha tại Việt Nam",
     loading: "Đang pha…",
   },
 } satisfies Record<Lang, unknown>;

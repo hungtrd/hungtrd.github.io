@@ -2,6 +2,7 @@
 
 import { Link, useRouter } from "waku";
 import { isLang, LANGS, type Lang, t } from "../i18n";
+import { PixelCup } from "./pixel-cup";
 
 export function Header() {
   const { path } = useRouter();
@@ -25,7 +26,7 @@ export function Header() {
     <header className="header">
       <nav className="nav">
         <Link to={`/${lang}`} className="logo">
-          <span className="logo-cup">☕</span> Hung Tran
+          <PixelCup className="logo-cup" size={28} /> Hung Tran
         </Link>
         <div className="nav-links">
           {items.map(([slug, label]) => (
