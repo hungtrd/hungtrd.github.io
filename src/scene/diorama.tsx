@@ -93,9 +93,9 @@ function Steam({ at, material }: { at: [number, number, number]; material: MeshB
       if (!m) return;
       const p = (t * 0.35 + i / puffs.current.length) % 1;
       m.position.set(
-        at[0] + Math.sin((p + i) * 6) * 1.2,
-        at[1] + p * 12,
-        at[2] + Math.cos((p + i) * 5) * 0.8,
+        at[0] + Math.sin((p + i) * 6) * 0.6,
+        at[1] + p * 6, // short wisps, so they stay below the owner's face
+        at[2] + Math.cos((p + i) * 5) * 0.5,
       );
       m.scale.setScalar(1 - p * 0.6);
       m.visible = p < 0.95;
@@ -111,7 +111,7 @@ function Steam({ at, material }: { at: [number, number, number]; material: MeshB
           }}
           material={material}
         >
-          <boxGeometry args={[1.4, 1.4, 1.4]} />
+          <boxGeometry args={[1.1, 1.1, 1.1]} />
         </mesh>
       ))}
     </>
