@@ -264,10 +264,25 @@ h2 {
   line-height: 1;
   text-shadow: 0 2px 16px var(--bg);
 }
+/* Pixelify Sans has no Vietnamese letters: it is only for the name and
+   the logo. Translated page titles use the body font. */
+.hero-page .name {
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 64px;
+  text-shadow: none;
+}
 .role {
   font-size: 20px;
   color: var(--muted);
   margin-top: 16px;
+}
+/* The joke goes on its own line, so it never wraps mid-phrase. */
+.tagline {
+  display: block;
+  font-size: 17px;
+  margin-top: 2px;
+  opacity: 0.85;
 }
 .cta {
   display: flex;
@@ -339,8 +354,7 @@ h2 {
   min-width: 0;
 }
 .section-title {
-  font-family: "Pixelify Sans", monospace;
-  font-weight: 600;
+  font-weight: 800;
   font-size: 22px;
   display: inline-block;
   padding-bottom: 4px;
@@ -424,9 +438,15 @@ h2 {
   .name {
     font-size: 44px;
   }
+  .hero-page .name {
+    font-size: 38px;
+  }
   .role {
     font-size: 15px;
     margin-top: 4px;
+  }
+  .tagline {
+    font-size: 14px;
   }
   .avatar-sm {
     display: block;

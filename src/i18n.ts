@@ -8,7 +8,8 @@ export const dict = {
   en: {
     nav: { about: "About", works: "Works", blog: "Blog", uses: "Uses" },
     hello: "Hello, I'm a developer based in Vietnam!",
-    role: "Software engineer ( TODO: your title )",
+    role: "Software engineer",
+    tagline: "building tools for one user\u00a0(me)",
     sections: {
       bio: "Bio",
       bioText: "TODO: a short paragraph about who you are, what you build and what you care about.",
@@ -38,8 +39,9 @@ export const dict = {
   },
   vi: {
     nav: { about: "Giới thiệu", works: "Dự án", blog: "Blog", uses: "Đồ dùng" },
-    hello: "Xin chào, mình là một developer ở Việt Nam!",
-    role: "Kỹ sư phần mềm ( TODO: chức danh )",
+    hello: "Xin chào, tôi là một developer ở Việt Nam!",
+    role: "Kỹ sư phần mềm",
+    tagline: "làm công cụ cho đúng một người dùng\u00a0(là\u00a0tôi)",
     sections: {
       bio: "Tiểu sử",
       bioText: "TODO: một đoạn ngắn về bạn, bạn làm gì và quan tâm điều gì.",
@@ -48,7 +50,7 @@ export const dict = {
         ["TODO", "Công việc đầu tiên"],
         ["TODO", "Công việc hiện tại"],
       ],
-      love: "Mình ♥",
+      love: "Tôi ♥",
       loveText: "Cà phê, TODO, TODO",
       web: "Trên mạng",
     },
@@ -63,7 +65,7 @@ export const dict = {
     loading: "Đang pha…",
     meta: {
       description:
-        "Hung Tran, kỹ sư phần mềm ở Việt Nam. Dự án, ghi chép và đồ nghề mình dùng, phục vụ từ một quán cà phê voxel nhỏ.",
+        "Hung Tran, kỹ sư phần mềm ở Việt Nam. Dự án, ghi chép và đồ nghề tôi dùng, phục vụ từ một quán cà phê voxel nhỏ.",
       imageAlt: "Hung Tran ngồi bên laptop trong một quán cà phê voxel ấm cúng",
     },
   },
