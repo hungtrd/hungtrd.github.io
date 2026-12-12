@@ -12,7 +12,8 @@ export const dict = {
     tagline: "building tools for one user\u00a0(me)",
     sections: {
       bio: "Bio",
-      bioText: "TODO: a short paragraph about who you are, what you build and what you care about.",
+      bioText:
+        "By day, I'm a software engineer, building things other people use. By night, I build things only I use. Fuelled by coffee, living in the terminal, and slightly too fond of automating things that take five seconds by hand.",
       experience: "Experience",
       experienceItems: [
         ["TODO", "Your first role"],
@@ -44,7 +45,8 @@ export const dict = {
     tagline: "làm công cụ cho đúng một người dùng\u00a0(là\u00a0tôi)",
     sections: {
       bio: "Tiểu sử",
-      bioText: "TODO: một đoạn ngắn về bạn, bạn làm gì và quan tâm điều gì.",
+      bioText:
+        "Ban ngày tôi là kỹ sư phần mềm, làm ra những thứ cho người khác dùng. Tối đến tôi làm mấy thứ chỉ để mình tôi dùng. Sống bằng cà phê, ăn ngủ trong terminal, và hơi nghiện tự động hoá cả những việc làm tay mất có năm giây.",
       experience: "Kinh nghiệm",
       experienceItems: [
         ["TODO", "Công việc đầu tiên"],
