@@ -167,6 +167,13 @@ function Scene() {
             decay={1.5}
           />
           <pointLight
+            position={toWorld(cafe.anchors.candle)}
+            color={0xffa64d}
+            intensity={0.45}
+            distance={1}
+            decay={1.5}
+          />
+          <pointLight
             position={toWorld(cafe.anchors.floorLamp)}
             color={0xffb35c}
             intensity={2.6}
