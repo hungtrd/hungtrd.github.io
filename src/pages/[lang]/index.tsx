@@ -1,5 +1,6 @@
 import { Link } from "waku";
 import { Hero, Sheet } from "../../components/hero";
+import { Meta } from "../../components/meta";
 import { Section } from "../../components/section";
 import { isLang, LANGS, SOCIALS, t } from "../../i18n";
 
@@ -8,7 +9,7 @@ export default async function Home({ lang }: { lang: string }) {
   const s = t(l);
   return (
     <>
-      <title>Hung Tran</title>
+      <Meta lang={l} />
       <Hero>
         <p className="hello">{s.hello}</p>
         <div className="id">

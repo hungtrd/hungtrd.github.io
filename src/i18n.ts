@@ -30,6 +30,11 @@ export const dict = {
     footer: "All rights reserved.",
     brewed: "Brewed in Vietnam",
     loading: "Brewing…",
+    meta: {
+      description:
+        "Hung Tran, a software engineer in Vietnam. Projects, notes and the tools I use, served from a little voxel coffee shop.",
+      imageAlt: "Hung Tran at a laptop in a cosy voxel coffee shop",
+    },
   },
   vi: {
     nav: { about: "Giới thiệu", works: "Dự án", blog: "Blog", uses: "Đồ dùng" },
@@ -56,6 +61,11 @@ export const dict = {
     footer: "Bảo lưu mọi quyền.",
     brewed: "Pha tại Việt Nam",
     loading: "Đang pha…",
+    meta: {
+      description:
+        "Hung Tran, kỹ sư phần mềm ở Việt Nam. Dự án, ghi chép và đồ nghề mình dùng, phục vụ từ một quán cà phê voxel nhỏ.",
+      imageAlt: "Hung Tran ngồi bên laptop trong một quán cà phê voxel ấm cúng",
+    },
   },
 } satisfies Record<Lang, unknown>;
 
