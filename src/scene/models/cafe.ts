@@ -511,6 +511,11 @@ function fairyLights(g: VoxelGrid) {
 }
 
 /** Macramé planter: four cords converge from the pot rim to a hook on a beam. */
+/**
+ * A round terracotta pot hanging from the joist hook on three cords that
+ * gather into one drop, with a compact tuft on top and a few tidy vines
+ * trailing on the side facing the room.
+ */
 function hangingPlant(
   g: VoxelGrid,
   r: R,
@@ -520,45 +525,48 @@ function hangingPlant(
   hook: [number, number, number],
 ) {
   const [hx, hy, hz] = hook;
+  const potR = 4;
+  const rim = yPot + 4;
+  // Three cords from the rim to a knot, then a single drop to the hook.
+  const knot = rim + 6;
   for (const [dx, dz] of [
-    [-3, 0],
-    [3, 0],
-    [0, -3],
-    [0, 3],
-  ]) {
-    for (let y = yPot + 5; y <= hy; y++) {
-      const k = (y - (yPot + 5)) / (hy - (yPot + 5));
-      g.set(
-        Math.round((x + dx) * (1 - k) + hx * k),
-        y,
-        Math.round((z + dz) * (1 - k) + hz * k),
-        P.rope,
-      );
+    [-potR, -1],
+    [potR - 1, -2],
+    [0, potR],
+  ])
+    for (let y = rim; y <= knot; y++) {
+      const k = (y - rim) / (knot - rim);
+      g.set(Math.round(x + dx * (1 - k)), y, Math.round(z + dz * (1 - k)), P.rope);
     }
+  for (let y = knot; y <= hy; y++) {
+    const k = (y - knot) / (hy - knot);
+    g.set(Math.round(x + (hx - x) * k), y, Math.round(z + (hz - z) * k), P.rope);
   }
   g.set(hx, hy, hz, P.steelDeep);
-  g.cylinder(x, z, yPot, yPot + 4, 3, (_x, y) => (y % 2 === 0 ? P.basket : P.basketDark));
-  g.cylinder(x, z, yPot + 4, yPot + 4, 2, P.soil);
-  // Trailing vines.
-  for (let i = 0; i < 9; i++) {
-    const a = r() * Math.PI * 2;
-    const len = 4 + Math.floor(r() * 10);
-    let vx = x + Math.round(Math.cos(a) * 3);
-    let vz = z + Math.round(Math.sin(a) * 3);
-    for (let y = yPot + 5; y > yPot + 5 - len; y--) {
-      g.setJ(vx, y, vz, r() > 0.4 ? P.leaf : P.leafLight, 0.06);
-      if (r() > 0.7) vx += Math.sign(Math.cos(a));
-      if (r() > 0.7) vz += Math.sign(Math.sin(a));
+
+  // Pot with a darker rim and a narrower base, filled with soil.
+  g.cylinder(x, z, yPot, rim, potR, (_x, y) => (y === rim ? P.potDark : P.pot), { jitter: 0.02 });
+  g.cylinder(x, z, yPot, yPot, potR - 1, P.potDark);
+  g.cylinder(x, z, rim, rim, potR - 1, P.soil);
+
+  // A compact tuft on top.
+  for (let dx = -2; dx <= 2; dx++)
+    for (let dz = -2; dz <= 2; dz++)
+      if (Math.abs(dx) + Math.abs(dz) <= 3 && r() > 0.25)
+        g.setJ(x + dx, rim + 1 + (Math.abs(dx) + Math.abs(dz) < 2 ? 1 : 0), z + dz, P.leaf, 0.05);
+  // Trailing vines on the side facing the room: few, straight, tidy.
+  for (const [dx, dz, len] of [
+    [potR, 0, 9],
+    [2, potR - 1, 12],
+    [potR - 1, -2, 6],
+  ])
+    for (let i = 0; i < len; i++) {
+      const off = i > len / 2 ? 1 : 0; // drift out a little lower down
+      const vx = x + dx + Math.sign(dx) * off;
+      const vz = z + dz + Math.sign(dz) * off;
+      g.setJ(vx, rim - i, vz, i % 3 === 2 ? P.leafLight : P.leaf, 0.05);
+      if (i % 3 === 1) g.setJ(vx + Math.sign(dx || 1), rim - i, vz, P.leafLight, 0.05); // a leaf
     }
-  }
-  for (let i = 0; i < 20; i++)
-    g.setJ(
-      x - 3 + Math.floor(r() * 7),
-      yPot + 5 + Math.floor(r() * 2),
-      z - 3 + Math.floor(r() * 7),
-      P.leafLight,
-      0.06,
-    );
 }
 
 // ---------------------------------------------------------------- seating
