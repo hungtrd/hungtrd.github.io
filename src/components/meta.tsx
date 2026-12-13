@@ -3,6 +3,8 @@ import { LANGS, type Lang, t } from "../i18n";
 /** The live site; link previews need absolute URLs. */
 export const SITE_URL = "https://hung.rocks";
 const NAME = "Hung Tran";
+const HOME = "/home/hungtran";
+const TAG = "Brewed in Terminal";
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
 
 /**
@@ -12,12 +14,13 @@ const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
  */
 export function Meta({ lang, path = "", title }: { lang: Lang; path?: string; title?: string }) {
   const s = t(lang);
-  const full = title ? `${title} · ${NAME}` : NAME;
+  const tabTitle = `${path ? `~${path}` : HOME} · ${TAG}`;
+  const ogTitle = title ? `${title} · ${HOME}` : tabTitle;
   const url = `${SITE_URL}/${lang}${path}/`;
   const image = `${SITE_URL}/og.png`;
   return (
     <>
-      <title>{full}</title>
+      <title>{tabTitle}</title>
       <meta name="description" content={s.meta.description} />
       <link rel="canonical" href={url} />
       {LANGS.map((l) => (
@@ -25,7 +28,7 @@ export function Meta({ lang, path = "", title }: { lang: Lang; path?: string; ti
       ))}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={NAME} />
-      <meta property="og:title" content={full} />
+      <meta property="og:title" content={ogTitle} />
       <meta property="og:description" content={s.meta.description} />
       <meta property="og:url" content={url} />
       <meta property="og:locale" content={OG_LOCALE[lang]} />
@@ -38,7 +41,7 @@ export function Meta({ lang, path = "", title }: { lang: Lang; path?: string; ti
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content={s.meta.imageAlt} />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={full} />
+      <meta name="twitter:title" content={ogTitle} />
       <meta name="twitter:description" content={s.meta.description} />
       <meta name="twitter:image" content={image} />
       <meta name="twitter:image:alt" content={s.meta.imageAlt} />

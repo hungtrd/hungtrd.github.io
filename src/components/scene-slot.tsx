@@ -22,9 +22,12 @@ export function bandFor(path: string): Band {
 
 export function SceneSlot() {
   const { path } = useRouter();
+  const isRoot = path === "/";
   const band = bandFor(path);
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    if (!isRoot) setMounted(true);
+  }, [isRoot]);
   // The loader sits on the room's centre, worked out as the camera will
   // frame it (fit.ts), so the room appears around it.
   const stage = useRef<HTMLDivElement>(null);
