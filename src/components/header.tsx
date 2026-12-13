@@ -33,7 +33,7 @@ export function Header() {
             <Link
               key={slug}
               to={`/${lang}/${slug}`}
-              className={page === slug ? "active" : undefined}
+              className={page === slug || page.startsWith(`${slug}/`) ? "active" : undefined}
             >
               {label}
             </Link>

@@ -9,6 +9,7 @@ import {
   type OrthographicCamera,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { Band } from "../components/scene-slot";
 import { buildCafe, ROOM, SEAT } from "./models/cafe";
 import { buildCharacter } from "./models/character";
 import { meshLayer, type VoxelGrid } from "./voxel";
@@ -237,7 +238,7 @@ function Sway({ children }: { children: ReactNode }) {
  * the framing (fitted zoom and view offset, times the wheel zoom) and
  * tracks the pointer for the turn.
  */
-function CameraRig() {
+function CameraRig({ band }: { band: Band }) {
   const { camera, size, gl } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const start = useRef<number | null>(null);
@@ -247,6 +248,19 @@ function CameraRig() {
   // Fit the room to the layout: same >860px breakpoint as styles.css.
   useEffect(() => {
     const { width: w, height: h } = size;
+    if (band) {
+      // The canvas is only the page band (.stage-inner): the room sits on
+      // the right of the content column, taller than the band, so the
+      // cards below cut off its base. A post's band is shorter and shows
+      // mostly the top of the room.
+      const post = band === "post";
+      const desk = w > 860;
+      const z = desk ? (h + (post ? 210 : 110)) / 6.9 : Math.min(w / 7.6, (h + 60) / 6.9);
+      const pad = Math.max(48, (w - 1180) / 2);
+      const centreX = desk ? w - pad - 3.65 * z - (post ? 40 : 0) : w / 2 + (post ? w * 0.18 : 0);
+      fit.current = { zoom: z, ox: w / 2 - centreX, oy: h / 2 - h * (post ? 0.38 : 0.64) };
+      return;
+    }
     if (w > 860) {
       // Inside the hero band (.hero min-height), 62% across the 1180px
       // content column, a little larger than the band so the name and the
@@ -261,7 +275,7 @@ function CameraRig() {
       const z = w / 7.6;
       fit.current = { zoom: z, ox: 0, oy: h / 2 - (100 + z * 3.45) };
     }
-  }, [size]);
+  }, [size, band]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -348,7 +362,7 @@ function CameraRig() {
   return null;
 }
 
-export default function Diorama() {
+export default function Diorama({ band = null }: { band?: Band }) {
   return (
     <Canvas
       orthographic
@@ -361,7 +375,7 @@ export default function Diorama() {
       <Sway>
         <Scene />
       </Sway>
-      <CameraRig />
+      <CameraRig band={band} />
     </Canvas>
   );
 }
