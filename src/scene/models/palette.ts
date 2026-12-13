@@ -77,22 +77,17 @@ export const P = {
   soil: 0x4a3222,
   rope: 0xcdb48c,
 
-  // Character
-  skin: 0xf3c9a3,
-  skinShade: 0xe2b08a,
-  hair: 0x1d1b1f,
-  hairShine: 0x34313a,
-  tee: 0x232227,
-  teeShade: 0x18171b,
-  jeans: 0x3d4f73,
-  jeansDark: 0x33435f,
-  shoe: 0xf0ede6,
-  sole: 0xb9b3a8,
-  glassesFrame: 0x111114,
-  eye: 0x1b1b1f,
-  mouth: 0xc77d6b,
-  blush: 0xf2a893,
-  glint: 0xe4f3ff,
+  // Character (penguin)
+  penguinDark: 0x45546b,
+  penguinShade: 0x344054,
+  penguinHighlight: 0x5c6f8a,
+  penguinBelly: 0xfdf9f0,
+  penguinBellyShade: 0xebe3d3,
+  penguinBeak: 0xffb347,
+  penguinBeakDark: 0xe69132,
+  eye: 0x1e2028,
+  blush: 0xff9eab,
+  glint: 0xffffff,
 
   // Lights
   bulb: 0xffe2a3,

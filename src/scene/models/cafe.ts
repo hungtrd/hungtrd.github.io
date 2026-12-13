@@ -14,7 +14,7 @@ import { P } from "./palette";
 export const ROOM = { w: 96, d: 96, h: 64 };
 
 /** Where the character's hips sit, and which way they face (radians about y). */
-export const SEAT = { x: 15, y: 0, z: 50, rotation: 0 };
+export const SEAT = { x: 15, y: 0, z: 47, rotation: 0 };
 
 export type CafeAnchors = {
   lamps: [number, number, number][];
@@ -584,17 +584,17 @@ function table(g: VoxelGrid) {
 
 function chair(g: VoxelGrid) {
   // Seat and legs; the backrest is behind the sitter (low z).
-  g.box(9, 10, 45, 21, 11, 55, P.wood);
+  g.box(9, 10, 42, 21, 11, 52, P.wood);
   for (const [x, z] of [
-    [9, 45],
-    [20, 45],
-    [9, 54],
-    [20, 54],
+    [9, 42],
+    [20, 42],
+    [9, 51],
+    [20, 51],
   ])
     g.box(x, 1, z, x + 1, 9, z + 1, P.woodDark);
-  g.box(9, 12, 43, 21, 23, 44, (x, y) => (y >= 21 || x <= 10 || x >= 20 ? P.wood : P.woodDark));
-  g.carve(12, 13, 43, 14, 19, 44);
-  g.carve(16, 13, 43, 18, 19, 44);
+  g.box(9, 12, 40, 21, 23, 41, (x, y) => (y >= 21 || x <= 10 || x >= 20 ? P.wood : P.woodDark));
+  g.carve(12, 13, 40, 14, 19, 41);
+  g.carve(16, 13, 40, 18, 19, 41);
 }
 
 function laptop(g: VoxelGrid): [number, number, number] {
