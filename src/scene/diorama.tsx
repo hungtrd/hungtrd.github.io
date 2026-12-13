@@ -9,6 +9,7 @@ import {
   type OrthographicCamera,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { Band } from "../components/scene-slot";
 import { buildCafe, ROOM, SEAT } from "./models/cafe";
 import { buildCharacter } from "./models/character";
 import { meshLayer, type VoxelGrid } from "./voxel";
@@ -237,21 +238,39 @@ function Sway({ children }: { children: ReactNode }) {
  * the framing (fitted zoom and view offset, times the wheel zoom) and
  * tracks the pointer for the turn.
  */
-function CameraRig() {
+function CameraRig({ band }: { band: Band }) {
   const { camera, size, gl } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const start = useRef<number | null>(null);
   const fit = useRef({ zoom: 100, ox: 0, oy: 0 });
   const zoom = useRef({ now: 1, target: 1 });
+  // Inner pages only sway with the pointer: no drag to turn, no wheel zoom.
+  const still = useRef(band !== null);
+  still.current = band !== null;
 
   // Fit the room to the layout: same >860px breakpoint as styles.css.
   useEffect(() => {
     const { width: w, height: h } = size;
+    if (band) {
+      // The canvas is only the page band (.stage-inner): the room sits on
+      // the right of the content column, taller than the band, so the
+      // cards below cut off its base. A post's band is shorter and shows
+      // mostly the top of the room.
+      const post = band === "post";
+      const desk = w > 860;
+      const z = desk ? (h + (post ? 210 : 110)) / 6.9 : Math.min(w / 7.6, (h + 60) / 6.9);
+      const pad = Math.max(48, (w - 1180) / 2);
+      const centreX = desk ? w - pad - 3.65 * z - (post ? 40 : 0) : w / 2 + (post ? w * 0.18 : 0);
+      fit.current = { zoom: z, ox: w / 2 - centreX, oy: h / 2 - h * (post ? 0.38 : 0.64) };
+      return;
+    }
     if (w > 860) {
       // Inside the hero band (.hero min-height), 62% across the 1180px
       // content column, a little larger than the band so the name and the
       // cards overlap the room.
-      const band = Math.min(Math.max(480, h * 0.64), 760);
+      // The hero fills what the cards leave of the screen (.hero-home).
+      const hero = document.querySelector<HTMLElement>(".hero-home");
+      const band = hero ? hero.offsetHeight : Math.min(Math.max(480, h * 0.64), 760);
       const pad = Math.max(48, (w - 1180) / 2);
       const centreX = pad + (w - 2 * pad) * 0.62;
       const z = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
@@ -261,7 +280,7 @@ function CameraRig() {
       const z = w / 7.6;
       fit.current = { zoom: z, ox: 0, oy: h / 2 - (100 + z * 3.45) };
     }
-  }, [size]);
+  }, [size, band]);
 
   useEffect(() => {
     const el = gl.domElement;
@@ -278,6 +297,7 @@ function CameraRig() {
     };
     // Wheel zooms the room; at either limit the wheel scrolls the page.
     const onWheel = (e: WheelEvent) => {
+      if (still.current) return;
       const z = zoom.current;
       const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z.target * Math.exp(-e.deltaY * 0.0015)));
       if (next === z.target) return;
@@ -296,6 +316,9 @@ function CameraRig() {
 
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement);
+    // OrbitControls sets touch-action: none inline. Let vertical swipes
+    // scroll the page on phones; sideways drags still turn the room.
+    gl.domElement.style.touchAction = "pan-y";
     c.target.set(...TARGET);
     c.enabled = false;
     c.enablePan = false;
@@ -308,6 +331,28 @@ function CameraRig() {
     controls.current = c;
     return () => c.dispose();
   }, [camera, gl]);
+
+  // Coming to an inner page: back to the resting view, and lock it there.
+  useEffect(() => {
+    const c = controls.current;
+    if (!c) return;
+    c.enableRotate = band === null;
+    gl.domElement.style.touchAction = band === null ? "pan-y" : "auto";
+    if (band === null) return;
+    zoom.current.target = 1;
+    if (c.enabled) {
+      // One undamped update spends any spin left over from a drag.
+      c.enableDamping = false;
+      c.update();
+      c.enableDamping = true;
+      camera.position.set(
+        TARGET[0] + DISTANCE * Math.sin(REST_POLAR) * Math.sin(REST_AZIMUTH),
+        TARGET[1] + DISTANCE * Math.cos(REST_POLAR),
+        TARGET[2] + DISTANCE * Math.sin(REST_POLAR) * Math.cos(REST_AZIMUTH),
+      );
+      c.update();
+    }
+  }, [band, camera, gl]);
 
   useFrame(({ clock }, delta) => {
     // Framing: fitted zoom and offset, times the wheel zoom; ease the turn.
@@ -348,7 +393,7 @@ function CameraRig() {
   return null;
 }
 
-export default function Diorama() {
+export default function Diorama({ band = null }: { band?: Band }) {
   return (
     <Canvas
       orthographic
@@ -361,7 +406,7 @@ export default function Diorama() {
       <Sway>
         <Scene />
       </Sway>
-      <CameraRig />
+      <CameraRig band={band} />
     </Canvas>
   );
 }

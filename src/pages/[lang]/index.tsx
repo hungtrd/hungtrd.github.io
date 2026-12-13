@@ -2,11 +2,15 @@ import { Link } from "waku";
 import { Hero, Sheet } from "../../components/hero";
 import { Meta } from "../../components/meta";
 import { Section } from "../../components/section";
-import { isLang, LANGS, SOCIALS, t } from "../../i18n";
+import { NOW } from "../../content/about";
+import { WORKS } from "../../content/works";
+import { isLang, LANGS, t } from "../../i18n";
 
 export default async function Home({ lang }: { lang: string }) {
   const l = isLang(lang) ? lang : "en";
   const s = t(l);
+  const c = s.sections;
+  const work = WORKS.find((w) => w.featured) ?? WORKS[0];
   return (
     <>
       <Meta lang={l} />
@@ -33,35 +37,33 @@ export default async function Home({ lang }: { lang: string }) {
       </Hero>
       <Sheet>
         <Section
-          title={s.sections.bio}
+          title={c.hi}
           aside={<img className="avatar avatar-lg" src="/avatar.png" alt={s.avatar} />}
         >
-          <p>{s.sections.bioText}</p>
+          <p>{c.teaser}</p>
+          <Link className="more-link" to={`/${l}/about`}>
+            {c.moreAbout}
+          </Link>
         </Section>
-        <Section title={s.sections.experience}>
-          <ul className="timeline">
-            {s.sections.experienceItems.map(([year, what], i) => (
+        {work && (
+          <Section title={c.featured}>
+            <p className="home-work">
+              <b>{work.title}</b>
+              <span className="muted">{work.summary[l]}</span>
+            </p>
+            <Link className="more-link" to={`/${l}/works/${work.slug}`}>
+              {c.seeProject}
+            </Link>
+          </Section>
+        )}
+        <Section title={c.love}>
+          <p>{c.loveText}</p>
+        </Section>
+        <Section title={c.now}>
+          <ul className="home-now">
+            {NOW.filter((n) => !n.aboutOnly).map((n, i) => (
               <li key={i}>
-                <b>{year}</b>
-                <span>{what}</span>
-              </li>
-            ))}
-          </ul>
-        </Section>
-        <Section title={s.sections.love}>
-          <p>{s.sections.loveText}</p>
-        </Section>
-        <Section title={s.sections.web}>
-          <ul className="links">
-            {SOCIALS.map(({ label, href }) => (
-              <li key={label}>
-                {href ? (
-                  <a href={href} target="_blank" rel="noreferrer">
-                    {label}
-                  </a>
-                ) : (
-                  <span className="muted">{label} · TODO</span>
-                )}
+                <b>{n.verb[l]}</b> {n.what[l]}
               </li>
             ))}
           </ul>
