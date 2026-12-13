@@ -244,6 +244,9 @@ function CameraRig({ band }: { band: Band }) {
   const start = useRef<number | null>(null);
   const fit = useRef({ zoom: 100, ox: 0, oy: 0 });
   const zoom = useRef({ now: 1, target: 1 });
+  // Inner pages only sway with the pointer: no drag to turn, no wheel zoom.
+  const still = useRef(band !== null);
+  still.current = band !== null;
 
   // Fit the room to the layout: same >860px breakpoint as styles.css.
   useEffect(() => {
@@ -265,7 +268,9 @@ function CameraRig({ band }: { band: Band }) {
       // Inside the hero band (.hero min-height), 62% across the 1180px
       // content column, a little larger than the band so the name and the
       // cards overlap the room.
-      const band = Math.min(Math.max(480, h * 0.64), 760);
+      // The hero fills what the cards leave of the screen (.hero-home).
+      const hero = document.querySelector<HTMLElement>(".hero-home");
+      const band = hero ? hero.offsetHeight : Math.min(Math.max(480, h * 0.64), 760);
       const pad = Math.max(48, (w - 1180) / 2);
       const centreX = pad + (w - 2 * pad) * 0.62;
       const z = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
@@ -292,6 +297,7 @@ function CameraRig({ band }: { band: Band }) {
     };
     // Wheel zooms the room; at either limit the wheel scrolls the page.
     const onWheel = (e: WheelEvent) => {
+      if (still.current) return;
       const z = zoom.current;
       const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z.target * Math.exp(-e.deltaY * 0.0015)));
       if (next === z.target) return;
@@ -310,6 +316,9 @@ function CameraRig({ band }: { band: Band }) {
 
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement);
+    // OrbitControls sets touch-action: none inline. Let vertical swipes
+    // scroll the page on phones; sideways drags still turn the room.
+    gl.domElement.style.touchAction = "pan-y";
     c.target.set(...TARGET);
     c.enabled = false;
     c.enablePan = false;
@@ -322,6 +331,28 @@ function CameraRig({ band }: { band: Band }) {
     controls.current = c;
     return () => c.dispose();
   }, [camera, gl]);
+
+  // Coming to an inner page: back to the resting view, and lock it there.
+  useEffect(() => {
+    const c = controls.current;
+    if (!c) return;
+    c.enableRotate = band === null;
+    gl.domElement.style.touchAction = band === null ? "pan-y" : "auto";
+    if (band === null) return;
+    zoom.current.target = 1;
+    if (c.enabled) {
+      // One undamped update spends any spin left over from a drag.
+      c.enableDamping = false;
+      c.update();
+      c.enableDamping = true;
+      camera.position.set(
+        TARGET[0] + DISTANCE * Math.sin(REST_POLAR) * Math.sin(REST_AZIMUTH),
+        TARGET[1] + DISTANCE * Math.cos(REST_POLAR),
+        TARGET[2] + DISTANCE * Math.sin(REST_POLAR) * Math.cos(REST_AZIMUTH),
+      );
+      c.update();
+    }
+  }, [band, camera, gl]);
 
   useFrame(({ clock }, delta) => {
     // Framing: fitted zoom and offset, times the wheel zoom; ease the turn.

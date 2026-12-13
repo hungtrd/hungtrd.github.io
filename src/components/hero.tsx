@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
  */
 export function Hero({ children }: { children: ReactNode }) {
   return (
-    <section className="hero">
+    <section className="hero hero-home">
       <div className="hero-text">{children}</div>
     </section>
   );

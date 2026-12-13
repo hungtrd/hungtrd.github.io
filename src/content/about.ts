@@ -61,15 +61,20 @@ export const EXPERIENCE: { role: Bi; when: Bi; what: Bi }[] = [
   },
 ];
 
-/** The "Now" list: what you're up to these days. */
-export const NOW: { verb: Bi; what: Bi }[] = [
+/** The "Now" list: what you're up to these days. aboutOnly keeps a line off Home. */
+export const NOW: { verb: Bi; what: Bi; aboutOnly?: boolean }[] = [
   { verb: { en: "Building", vi: "Đang làm" }, what: both("TODO") },
   {
     verb: { en: "Designing", vi: "Đang thiết kế" },
     what: { en: "this site", vi: "chính trang này" },
+    aboutOnly: true,
   },
   { verb: { en: "Learning", vi: "Đang học" }, what: both("TODO") },
-  { verb: { en: "Drinking", vi: "Đang uống" }, what: both("TODO: current coffee") },
+  {
+    verb: { en: "Drinking", vi: "Đang uống" },
+    what: both("TODO: current coffee"),
+    aboutOnly: true,
+  },
 ];
 export const NOW_UPDATED = "TODO";
 

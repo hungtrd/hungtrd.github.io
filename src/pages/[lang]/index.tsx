@@ -61,15 +61,12 @@ export default async function Home({ lang }: { lang: string }) {
         </Section>
         <Section title={c.now}>
           <ul className="home-now">
-            {NOW.slice(0, 3).map((n, i) => (
+            {NOW.filter((n) => !n.aboutOnly).map((n, i) => (
               <li key={i}>
                 <b>{n.verb[l]}</b> {n.what[l]}
               </li>
             ))}
           </ul>
-          <Link className="more-link" to={`/${l}/about`}>
-            {c.moreNow}
-          </Link>
         </Section>
       </Sheet>
     </>

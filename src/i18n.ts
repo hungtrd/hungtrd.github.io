@@ -23,7 +23,6 @@ export const dict = {
       featured: "Featured project",
       seeProject: "See the project →",
       now: "Now",
-      moreNow: "More on the About page →",
     },
     about: {
       title: "About",
@@ -160,7 +159,6 @@ export const dict = {
       featured: "Dự án nổi bật",
       seeProject: "Xem dự án →",
       now: "Hiện tại",
-      moreNow: "Xem thêm ở trang Giới thiệu →",
     },
     about: {
       title: "Giới thiệu",

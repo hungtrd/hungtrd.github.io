@@ -249,6 +249,56 @@ h2 {
   align-items: center;
   padding: 72px max(48px, calc((100vw - 1180px) / 2)) 40px;
 }
+/* Home on a big screen fits the screen: the hero takes whatever the
+   cards and footer leave, and the camera frames the room to it. */
+@media (min-width: 861px) {
+  .hero-home {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding-top: 64px;
+    padding-bottom: 48px;
+  }
+  .hero-home .hero-text {
+    gap: 12px;
+  }
+  .sheet {
+    margin-bottom: 16px;
+    gap: 20px;
+  }
+  .sheet .section {
+    padding: 16px 24px;
+  }
+  .home-now {
+    gap: 0;
+  }
+}
+/* Laptop screens (800px tall or less): a smaller name so it still fits. */
+@media (min-width: 861px) and (max-height: 840px) {
+  .hero-home {
+    padding-top: 60px;
+    padding-bottom: 36px;
+  }
+  .hero-home .name {
+    font-size: 64px;
+  }
+  .hero-home .role {
+    font-size: 18px;
+    padding-top: 0;
+  }
+  .hero-home .hello {
+    padding: 4px 14px;
+  }
+  .sheet .section-title {
+    font-size: 20px;
+  }
+  .sheet .section-title {
+    margin-bottom: 8px;
+  }
+  .sheet .avatar-lg {
+    width: 80px;
+    height: 80px;
+  }
+}
 .hero-page {
   min-height: var(--band);
   align-items: flex-start;
