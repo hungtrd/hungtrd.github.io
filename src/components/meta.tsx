@@ -3,6 +3,7 @@ import { LANGS, type Lang, t } from "../i18n";
 /** The live site; link previews need absolute URLs. */
 export const SITE_URL = "https://hung.rocks";
 const NAME = "Hung Tran";
+const HOME_TITLE = "/home/hungtran · Brewed in Terminal";
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
 
 /**
@@ -12,7 +13,7 @@ const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
  */
 export function Meta({ lang, path = "", title }: { lang: Lang; path?: string; title?: string }) {
   const s = t(lang);
-  const full = title ? `${title} · ${NAME}` : NAME;
+  const full = title ? `${title} · ${NAME}` : HOME_TITLE;
   const url = `${SITE_URL}/${lang}${path}/`;
   const image = `${SITE_URL}/og.png`;
   return (
