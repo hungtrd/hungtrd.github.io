@@ -12,14 +12,14 @@ Nguyên nhân gốc gần như chắc chắn là **bug của driver (Mesa/radeon
 
 ### Diễn biến (giờ +07)
 
-| Thời điểm | Sự kiện |
-|---|---|
-| 11:48:27 | Chrome (PID 2910) gây loạt GPU page fault: `PERMISSION_FAULTS: 0x3`, client `SQC (data)`, tức shader đọc vào vùng nhớ không được phép |
-| 11:48:29 | Ring `gfx_0.0.0` bị timeout. **Reset riêng ring đó thành công**, session vẫn sống |
-| 12:07:30 | Cũng process Chrome 2910 lại gây page fault |
-| 12:07:32 | Ring `gfx_0.1.0` bị timeout trong lúc chạy lệnh của Hyprland (PID 1239). **Reset ring thất bại**, driver phải reset toàn bộ GPU (MODE1 reset) |
-| 12:07:33 | Kernel báo `VRAM is lost due to GPU reset!` |
-| 12:07:33 | Hyprland assert trong `Render::GL::CHyprOpenGLImpl::begin()` rồi tự abort (SIGABRT) |
+| Thời điểm | Sự kiện                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 11:48:27  | Chrome (PID 2910) gây loạt GPU page fault: `PERMISSION_FAULTS: 0x3`, client `SQC (data)`, tức shader đọc vào vùng nhớ không được phép         |
+| 11:48:29  | Ring `gfx_0.0.0` bị timeout. **Reset riêng ring đó thành công**, session vẫn sống                                                             |
+| 12:07:30  | Cũng process Chrome 2910 lại gây page fault                                                                                                   |
+| 12:07:32  | Ring `gfx_0.1.0` bị timeout trong lúc chạy lệnh của Hyprland (PID 1239). **Reset ring thất bại**, driver phải reset toàn bộ GPU (MODE1 reset) |
+| 12:07:33  | Kernel báo `VRAM is lost due to GPU reset!`                                                                                                   |
+| 12:07:33  | Hyprland assert trong `Render::GL::CHyprOpenGLImpl::begin()` rồi tự abort (SIGABRT)                                                           |
 
 Hyprland chỉ là nạn nhân cuối cùng: khi VRAM bị mất, EGL context của nó hỏng (`eglDupNativeFenceFDANDROID ... EGL_BAD_PARAMETER`). Nó không khôi phục được, nên assert ở frame tiếp theo.
 
@@ -73,14 +73,14 @@ Mỗi lần thử có thể làm crash session, nên hãy lưu hết công việ
 
 Số tam giác được đếm bằng cách chạy `buildCafe()`, `buildCharacter()` và `meshLayer()` trong Node. Kích thước bundle lấy từ `dist/`.
 
-| Hạng mục | Giá trị | Đánh giá |
-|---|---|---|
-| Số tam giác | **~196.000** (quán: solid 185.432, glow 1.184, glass 3.840, clear 2.500; nhân vật: 3.060) | Nhiều với một scene voxel nhỏ |
-| Số vertex | ~371.000, khoảng 15 MB trên GPU | Ổn trên máy bàn, nặng trên điện thoại |
-| Số voxel | 120.892 (quán) + 2.279 (nhân vật) | |
-| Thời gian dựng mesh (chặn luồng chính) | **~290 ms trên máy bàn này** (dựng grid 84 ms, mesh 208 ms). Ước tính 1–1,5 s trên điện thoại tầm trung | Trang bị giật lúc vừa tải scene |
-| JS của scene (`diorama-*.js`) | 965 KB, **254 KB gzip**, đã lazy-load | Ổn |
-| JS ban đầu (`index-*.js`) | 88 KB gzip | Tốt |
+| Hạng mục                               | Giá trị                                                                                                 | Đánh giá                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Số tam giác                            | **~196.000** (quán: solid 185.432, glow 1.184, glass 3.840, clear 2.500; nhân vật: 3.060)               | Nhiều với một scene voxel nhỏ         |
+| Số vertex                              | ~371.000, khoảng 15 MB trên GPU                                                                         | Ổn trên máy bàn, nặng trên điện thoại |
+| Số voxel                               | 120.892 (quán) + 2.279 (nhân vật)                                                                       |                                       |
+| Thời gian dựng mesh (chặn luồng chính) | **~290 ms trên máy bàn này** (dựng grid 84 ms, mesh 208 ms). Ước tính 1–1,5 s trên điện thoại tầm trung | Trang bị giật lúc vừa tải scene       |
+| JS của scene (`diorama-*.js`)          | 965 KB, **254 KB gzip**, đã lazy-load                                                                   | Ổn                                    |
+| JS ban đầu (`index-*.js`)              | 88 KB gzip                                                                                              | Tốt                                   |
 
 ### Chỗ tốn hiệu năng nhất, theo thứ tự
 
