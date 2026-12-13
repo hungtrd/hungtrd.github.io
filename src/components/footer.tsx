@@ -19,9 +19,9 @@ export function Footer() {
           {links.map((x) => (
             <a
               key={x.label}
-              href={x.label === "Email" ? `mailto:${x.href}` : x.href}
-              target="_blank"
-              rel="noreferrer"
+              {...(x.label === "Email"
+                ? { href: `mailto:${x.href}` }
+                : { href: x.href, target: "_blank", rel: "noreferrer" })}
             >
               {x.label}
             </a>

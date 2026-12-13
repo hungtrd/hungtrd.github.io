@@ -286,5 +286,5 @@ export const t = (lang: Lang) => dict[lang];
 export const SOCIALS: { label: string; href: string }[] = [
   { label: "GitHub", href: "https://github.com/hungtrd" },
   { label: "LinkedIn", href: "" },
-  { label: "Email", href: "" },
+  { label: "Email", href: "hungtranduy.dev@gmail.com" },
 ];
