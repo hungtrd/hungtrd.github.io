@@ -242,7 +242,7 @@ function Sway({ children }: { children: ReactNode }) {
  * tracks the pointer for the turn.
  */
 function CameraRig({ band }: { band: Band }) {
-  const { camera, size, gl } = useThree();
+  const { camera, gl } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const start = useRef<number | null>(null);
   const fit = useRef({ zoom: 100, ox: 0, oy: 0 });
@@ -251,10 +251,18 @@ function CameraRig({ band }: { band: Band }) {
   const still = useRef(band !== null);
   still.current = band !== null;
 
-  // Fit the room to the layout (fit.ts); the loader uses the same centre.
-  useEffect(() => {
-    fit.current = fitRoom(size.width, size.height, band);
-  }, [size, band]);
+  // Fit the room to the layout (fit.ts; the loader uses the same centre).
+  // Done in the frame loop below, from the canvas box as laid out now: when
+  // the page changes, the stage goes from full screen to the band at once,
+  // and waiting for the resize to reach React drew a frame or two with the
+  // old size and framing, so the room dropped and jumped back.
+  const fitFor = useRef<{ w: number; h: number; band: Band | undefined }>({
+    w: 0,
+    h: 0,
+    band: undefined,
+  });
+  const bandNow = useRef(band);
+  bandNow.current = band;
 
   useEffect(() => {
     const el = gl.domElement;
@@ -386,14 +394,35 @@ function CameraRig({ band }: { band: Band }) {
     }
   }, [band, camera, gl]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, size: drawn, setSize }, delta) => {
+    // The canvas box and the page's band as they are on screen right now;
+    // resize the renderer and refit before drawing. The band comes from the
+    // stage's class, not the band prop: the prop reaches this component (in
+    // the canvas's own React tree) a frame after the page has changed.
+    const stage = gl.domElement.closest(".stage");
+    const box = gl.domElement.parentElement?.getBoundingClientRect();
+    const w = box?.width || drawn.width;
+    const h = box?.height || drawn.height;
+    const now: Band = stage?.classList.contains("stage-post")
+      ? "post"
+      : stage?.classList.contains("stage-inner")
+        ? "page"
+        : stage
+          ? null
+          : bandNow.current;
+    if (Math.abs(w - drawn.width) > 0.5 || Math.abs(h - drawn.height) > 0.5) setSize(w, h);
+    const last = fitFor.current;
+    if (Math.abs(last.w - w) > 0.5 || Math.abs(last.h - h) > 0.5 || last.band !== now) {
+      fit.current = fitRoom(w, h, now);
+      fitFor.current = { w, h, band: now };
+    }
+
     // Framing: fitted zoom and offset, times the wheel zoom; ease the turn.
     const dt = Math.min(delta, 0.05);
     const z = zoom.current;
     z.now += (z.target - z.now) * (1 - Math.exp(-dt * 10));
     sway.x += (sway.tx - sway.x) * (1 - Math.exp(-dt * 4));
     const cam = camera as OrthographicCamera;
-    const { width: w, height: h } = size;
     const f = fit.current;
     cam.zoom = f.zoom * z.now;
     cam.setViewOffset(w, h, f.ox, f.oy, w, h);
