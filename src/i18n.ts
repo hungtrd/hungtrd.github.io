@@ -15,13 +15,15 @@ export const dict = {
       bioText:
         "By day, I'm a software engineer, building things other people use. By night, I build things only I use. Fuelled by coffee, living in the terminal, and slightly too fond of automating things that take five seconds by hand.",
       experience: "Experience",
-      experienceItems: [
-        ["TODO", "Your first role"],
-        ["TODO", "Your current role"],
-      ],
       love: "I ♥",
       loveText: "Coffee, TODO, TODO",
-      web: "On the web",
+      hi: "Hi",
+      teaser: "Software engineer by day, tool-maker for an audience of one by night.",
+      moreAbout: "More about me →",
+      featured: "Featured project",
+      seeProject: "See the project →",
+      now: "Now",
+      moreNow: "More on the About page →",
     },
     about: {
       title: "About",
@@ -150,13 +152,15 @@ export const dict = {
       bioText:
         "Ban ngày tôi là kỹ sư phần mềm, làm ra những thứ cho người khác dùng. Tối đến tôi làm mấy thứ chỉ để mình tôi dùng. Sống bằng cà phê, ăn ngủ trong terminal, và hơi nghiện tự động hoá cả những việc làm tay mất có năm giây.",
       experience: "Kinh nghiệm",
-      experienceItems: [
-        ["TODO", "Công việc đầu tiên"],
-        ["TODO", "Công việc hiện tại"],
-      ],
       love: "Tôi ♥",
       loveText: "Cà phê, TODO, TODO",
-      web: "Trên mạng",
+      hi: "Chào bạn",
+      teaser: "Ban ngày là kỹ sư phần mềm, tối đến làm công cụ cho đúng một người dùng.",
+      moreAbout: "Thêm về tôi →",
+      featured: "Dự án nổi bật",
+      seeProject: "Xem dự án →",
+      now: "Hiện tại",
+      moreNow: "Xem thêm ở trang Giới thiệu →",
     },
     about: {
       title: "Giới thiệu",

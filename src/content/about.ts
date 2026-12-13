@@ -40,7 +40,7 @@ export const SKILLS: Skill[] = [
     title: { en: "Tools & side projects", vi: "Công cụ & dự án phụ" },
     text: {
       en: "Web apps for an audience of one, often built with a team of AI agents.",
-      vi: "Web app cho đúng một khán giả, thường làm cùng một đội AI agent.",
+      vi: "Web app cho đúng một người dùng, thường làm cùng một đội AI agent.",
     },
     tags: ["TypeScript", "Claude Code"],
   },
