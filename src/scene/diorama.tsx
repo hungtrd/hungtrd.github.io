@@ -1,7 +1,6 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Color,
   type Group,
   type Mesh,
   MeshBasicMaterial,
@@ -22,6 +21,13 @@ const REST_AZIMUTH = 0.486; // a little towards the back wall, from 45°
 const REST_POLAR = 1.231;
 const DISTANCE = 20;
 const INTRO_SECONDS = 2.4;
+const INTRO_AZIMUTH = REST_AZIMUTH + 1.4;
+const INTRO_POLAR = REST_POLAR - 0.35;
+const INTRO_POS: [number, number, number] = [
+  TARGET[0] + DISTANCE * Math.sin(INTRO_POLAR) * Math.sin(INTRO_AZIMUTH),
+  TARGET[1] + DISTANCE * Math.cos(INTRO_POLAR),
+  TARGET[2] + DISTANCE * Math.sin(INTRO_POLAR) * Math.cos(INTRO_AZIMUTH),
+];
 
 const toWorld = ([x, y, z]: [number, number, number]): [number, number, number] => [
   (x - ROOM.w / 2) * UNIT,
@@ -30,7 +36,9 @@ const toWorld = ([x, y, z]: [number, number, number]): [number, number, number] 
 ];
 
 function useIsDark() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(
+    () => typeof document !== "undefined" && document.documentElement.classList.contains("dark"),
+  );
   useEffect(() => {
     const el = document.documentElement;
     const update = () => setDark(el.classList.contains("dark"));
@@ -57,7 +65,16 @@ function useMaterials(dark: boolean) {
       solid: new MeshLambertMaterial({ vertexColors: true }),
       glowDay: new MeshLambertMaterial({ vertexColors: true }),
       glowNight: new MeshBasicMaterial({ vertexColors: true }),
-      glass: new MeshLambertMaterial({ vertexColors: true }),
+      glassDay: new MeshLambertMaterial({
+        vertexColors: true,
+        color: 0xffffff,
+        emissive: 0x223038,
+      }),
+      glassNight: new MeshLambertMaterial({
+        vertexColors: true,
+        color: 0x3a4f80,
+        emissive: 0x0b1020,
+      }),
       clear: new MeshLambertMaterial({
         vertexColors: true,
         transparent: true,
@@ -68,11 +85,11 @@ function useMaterials(dark: boolean) {
     }),
     [],
   );
-  useEffect(() => {
-    mats.glass.color = new Color(dark ? 0x3a4f80 : 0xffffff);
-    mats.glass.emissive = new Color(dark ? 0x0b1020 : 0x223038);
-  }, [dark, mats]);
-  return { ...mats, glow: dark ? mats.glowNight : mats.glowDay };
+  return {
+    ...mats,
+    glow: dark ? mats.glowNight : mats.glowDay,
+    glass: dark ? mats.glassNight : mats.glassDay,
+  };
 }
 
 function Voxels({ grid, mats }: { grid: VoxelGrid; mats: ReturnType<typeof useMaterials> }) {
@@ -477,7 +494,7 @@ export default function Diorama({ band = null, onReady }: { band?: Band; onReady
       shadows
       flat
       dpr={[1, 2]}
-      camera={{ position: [14, 12, 14], near: 0.1, far: 100, zoom: 100 }}
+      camera={{ position: INTRO_POS, near: 0.1, far: 100, zoom: 100 }}
       gl={{ antialias: true, preserveDrawingBuffer: true }}
     >
       <Sway>
