@@ -14,7 +14,7 @@ export type Band = "page" | "post" | null;
  */
 export function bandFor(path: string): Band {
   if (/^\/(en|vi)\/blog\/[^/]+\/?$/.test(path)) return "post";
-  if (/^\/(en|vi)\/(works|blog|uses)(\/|$)/.test(path)) return "page";
+  if (/^\/(en|vi)\/(about|works|blog|uses)(\/|$)/.test(path)) return "page";
   return null;
 }
 

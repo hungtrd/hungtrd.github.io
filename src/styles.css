@@ -791,6 +791,224 @@ h2 {
   object-fit: cover;
 }
 
+/* About */
+.intro {
+  padding: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+}
+.intro-text {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.intro-name {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.intro-lead {
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 0;
+}
+.intro-side {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.avatar-xl {
+  width: 144px;
+  height: 144px;
+  border-width: 4px;
+}
+.facts-list > div {
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+}
+.about-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+.about-group > .section-title {
+  align-self: flex-start;
+  margin-bottom: 0;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.skill {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.skill p {
+  margin: 0;
+}
+.skill .chips {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.skill-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--line);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.skill-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.about-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 16px;
+}
+.about-exp {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+.about-now {
+  flex: 1 1 320px;
+}
+.tl {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+}
+.tl li {
+  position: relative;
+  padding: 0 0 22px 28px;
+  margin-left: 6px;
+  border-left: 2px solid var(--line);
+}
+.tl li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.tl li::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  border: 2px solid var(--accent);
+}
+.tl p {
+  margin: 0;
+}
+.tl-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tl-head b {
+  font-size: 18px;
+}
+.tl-when {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.now-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.now-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.now-list li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.now-list li > span:first-child {
+  color: var(--accent);
+  font-weight: 800;
+}
+.about-stack {
+  gap: 40px;
+}
+.about-stack p {
+  margin: 0;
+}
+.stack-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stack-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stack-row .label {
+  flex: none;
+  width: 92px;
+}
+.stack-row .chips {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.more-link {
+  display: inline-block;
+  font-weight: 800;
+  padding: 12px 0 0;
+}
+.contact {
+  padding: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.contact-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  scroll-margin-top: 120px;
+}
+.contact-text p {
+  margin: 0;
+}
+.contact-title {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.contact .cta {
+  margin: 0;
+}
+
 /* Work detail */
 .hero-crumb {
   padding-top: 112px;
@@ -1194,6 +1412,40 @@ h2 {
   }
   .hero-crumb {
     padding-top: 108px;
+  }
+  .intro,
+  .contact {
+    padding: 24px;
+    gap: 24px;
+  }
+  .intro-name {
+    font-size: 32px;
+  }
+  .intro-lead {
+    font-size: 17px;
+  }
+  .avatar-xl {
+    width: 112px;
+    height: 112px;
+  }
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .about-group,
+  .about-row {
+    margin-top: 0;
+    gap: 14px;
+  }
+  .about-stack {
+    gap: 28px;
+  }
+  .stack-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .contact-title {
+    font-size: 26px;
   }
   .hero-crumb .name {
     font-size: 32px;
