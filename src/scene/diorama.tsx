@@ -304,13 +304,48 @@ function CameraRig({ band }: { band: Band }) {
       e.preventDefault();
       z.target = next;
     };
+    // Two fingers pinch the room's zoom, between the same limits as the
+    // wheel. One finger is left to the page (scroll) and the controls (turn).
+    let pinch: { dist: number; zoom: number } | null = null;
+    const spread = (t: TouchList) =>
+      Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const onTouchStart = (e: TouchEvent) => {
+      if (still.current || e.touches.length !== 2) return;
+      // Keep the browser from panning or zooming the page instead.
+      e.preventDefault();
+      pinch = { dist: spread(e.touches), zoom: zoom.current.target };
+      // The first finger started a turn; stop it, or the room jumps to the
+      // fingers' midpoint.
+      if (controls.current) controls.current.enableRotate = false;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault();
+      const next = (pinch.zoom * spread(e.touches)) / pinch.dist;
+      zoom.current.target = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next));
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinch = null;
+      // Turning comes back once every finger is up.
+      if (e.touches.length === 0 && controls.current) {
+        controls.current.enableRotate = !still.current;
+      }
+    };
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: false });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
     return () => {
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [gl]);
 
