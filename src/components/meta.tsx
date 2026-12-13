@@ -4,7 +4,7 @@ import { LANGS, type Lang, t } from "../i18n";
 export const SITE_URL = "https://hung.rocks";
 const NAME = "Hung Tran";
 const HOME = "/home/hungtran";
-const HOME_TITLE = `${HOME} · Brewed in Terminal`;
+const TAG = "Brewed in Terminal";
 const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
 
 /**
@@ -14,8 +14,8 @@ const OG_LOCALE: Record<Lang, string> = { en: "en_US", vi: "vi_VN" };
  */
 export function Meta({ lang, path = "", title }: { lang: Lang; path?: string; title?: string }) {
   const s = t(lang);
-  const tabTitle = path ? `${HOME}${path}` : HOME_TITLE;
-  const ogTitle = title ? `${title} · ${HOME}` : HOME_TITLE;
+  const tabTitle = `${path ? `~${path}` : HOME} · ${TAG}`;
+  const ogTitle = title ? `${title} · ${HOME}` : tabTitle;
   const url = `${SITE_URL}/${lang}${path}/`;
   const image = `${SITE_URL}/og.png`;
   return (
