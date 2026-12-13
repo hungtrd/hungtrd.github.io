@@ -10,6 +10,7 @@ import {
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Band } from "../components/scene-slot";
+import { fitRoom } from "./fit";
 import { buildCafe, ROOM, SEAT } from "./models/cafe";
 import { buildCharacter } from "./models/character";
 import { meshLayer, type VoxelGrid } from "./voxel";
@@ -222,6 +223,8 @@ const sway = { x: 0, tx: 0 };
 const SWAY_TURN = 0.08; // radians the room turns left/right at the edges
 const ZOOM_MIN = 0.8;
 const ZOOM_MAX = 1.6;
+/** Half the room's size on screen, in units of the camera zoom (fit.ts). */
+const ROOM_HALF = { w: 3.8, h: 3.45 };
 
 /** Turns its children a little left or right with the pointer. */
 function Sway({ children }: { children: ReactNode }) {
@@ -239,7 +242,7 @@ function Sway({ children }: { children: ReactNode }) {
  * tracks the pointer for the turn.
  */
 function CameraRig({ band }: { band: Band }) {
-  const { camera, size, gl } = useThree();
+  const { camera, gl } = useThree();
   const controls = useRef<OrbitControls | null>(null);
   const start = useRef<number | null>(null);
   const fit = useRef({ zoom: 100, ox: 0, oy: 0 });
@@ -248,39 +251,18 @@ function CameraRig({ band }: { band: Band }) {
   const still = useRef(band !== null);
   still.current = band !== null;
 
-  // Fit the room to the layout: same >860px breakpoint as styles.css.
-  useEffect(() => {
-    const { width: w, height: h } = size;
-    if (band) {
-      // The canvas is only the page band (.stage-inner): the room sits on
-      // the right of the content column, taller than the band, so the
-      // cards below cut off its base. A post's band is shorter and shows
-      // mostly the top of the room.
-      const post = band === "post";
-      const desk = w > 860;
-      const z = desk ? (h + (post ? 210 : 110)) / 6.9 : Math.min(w / 7.6, (h + 60) / 6.9);
-      const pad = Math.max(48, (w - 1180) / 2);
-      const centreX = desk ? w - pad - 3.65 * z - (post ? 40 : 0) : w / 2 + (post ? w * 0.18 : 0);
-      fit.current = { zoom: z, ox: w / 2 - centreX, oy: h / 2 - h * (post ? 0.38 : 0.64) };
-      return;
-    }
-    if (w > 860) {
-      // Inside the hero band (.hero min-height), 62% across the 1180px
-      // content column, a little larger than the band so the name and the
-      // cards overlap the room.
-      // The hero fills what the cards leave of the screen (.hero-home).
-      const hero = document.querySelector<HTMLElement>(".hero-home");
-      const band = hero ? hero.offsetHeight : Math.min(Math.max(480, h * 0.64), 760);
-      const pad = Math.max(48, (w - 1180) / 2);
-      const centreX = pad + (w - 2 * pad) * 0.62;
-      const z = Math.min((band + 70) / 6.9, (w * 0.62) / 7.3);
-      fit.current = { zoom: z, ox: w / 2 - centreX, oy: h / 2 - (band / 2 + 62) };
-    } else {
-      // Under the two-row header, with the hero text right below it.
-      const z = w / 7.6;
-      fit.current = { zoom: z, ox: 0, oy: h / 2 - (100 + z * 3.45) };
-    }
-  }, [size, band]);
+  // Fit the room to the layout (fit.ts; the loader uses the same centre).
+  // Done in the frame loop below, from the canvas box as laid out now: when
+  // the page changes, the stage goes from full screen to the band at once,
+  // and waiting for the resize to reach React drew a frame or two with the
+  // old size and framing, so the room dropped and jumped back.
+  const fitFor = useRef<{ w: number; h: number; band: Band | undefined }>({
+    w: 0,
+    h: 0,
+    band: undefined,
+  });
+  const bandNow = useRef(band);
+  bandNow.current = band;
 
   useEffect(() => {
     const el = gl.domElement;
@@ -309,8 +291,26 @@ function CameraRig({ band }: { band: Band }) {
     let pinch: { dist: number; zoom: number } | null = null;
     const spread = (t: TouchList) =>
       Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    // A finger that lands on the room turns it, and the page must not
+    // scroll under it: the browser would otherwise take any slightly
+    // upward or downward start as a scroll and cancel the turn halfway.
+    // Elsewhere (the title, empty space) the swipe still scrolls the page.
+    const onRoom = (t: Touch) => {
+      const r = el.getBoundingClientRect();
+      const f = fit.current;
+      const x = t.clientX - r.left - (r.width / 2 - f.ox);
+      const y = t.clientY - r.top - (r.height / 2 - f.oy);
+      return Math.abs(x) < ROOM_HALF.w * f.zoom && Math.abs(y) < ROOM_HALF.h * f.zoom;
+    };
+    let turning = false;
     const onTouchStart = (e: TouchEvent) => {
-      if (still.current || e.touches.length !== 2) return;
+      if (still.current) return;
+      if (e.touches.length === 1) {
+        turning = onRoom(e.touches[0]);
+        if (turning) e.preventDefault();
+        return;
+      }
+      if (e.touches.length !== 2) return;
       // Keep the browser from panning or zooming the page instead.
       e.preventDefault();
       pinch = { dist: spread(e.touches), zoom: zoom.current.target };
@@ -319,6 +319,10 @@ function CameraRig({ band }: { band: Band }) {
       if (controls.current) controls.current.enableRotate = false;
     };
     const onTouchMove = (e: TouchEvent) => {
+      if (turning && e.touches.length === 1) {
+        e.preventDefault();
+        return;
+      }
       if (!pinch || e.touches.length !== 2) return;
       e.preventDefault();
       const next = (pinch.zoom * spread(e.touches)) / pinch.dist;
@@ -326,6 +330,7 @@ function CameraRig({ band }: { band: Band }) {
     };
     const onTouchEnd = (e: TouchEvent) => {
       if (e.touches.length < 2) pinch = null;
+      if (e.touches.length === 0) turning = false;
       // Turning comes back once every finger is up.
       if (e.touches.length === 0 && controls.current) {
         controls.current.enableRotate = !still.current;
@@ -389,14 +394,35 @@ function CameraRig({ band }: { band: Band }) {
     }
   }, [band, camera, gl]);
 
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, size: drawn, setSize }, delta) => {
+    // The canvas box and the page's band as they are on screen right now;
+    // resize the renderer and refit before drawing. The band comes from the
+    // stage's class, not the band prop: the prop reaches this component (in
+    // the canvas's own React tree) a frame after the page has changed.
+    const stage = gl.domElement.closest(".stage");
+    const box = gl.domElement.parentElement?.getBoundingClientRect();
+    const w = box?.width || drawn.width;
+    const h = box?.height || drawn.height;
+    const now: Band = stage?.classList.contains("stage-post")
+      ? "post"
+      : stage?.classList.contains("stage-inner")
+        ? "page"
+        : stage
+          ? null
+          : bandNow.current;
+    if (Math.abs(w - drawn.width) > 0.5 || Math.abs(h - drawn.height) > 0.5) setSize(w, h);
+    const last = fitFor.current;
+    if (Math.abs(last.w - w) > 0.5 || Math.abs(last.h - h) > 0.5 || last.band !== now) {
+      fit.current = fitRoom(w, h, now);
+      fitFor.current = { w, h, band: now };
+    }
+
     // Framing: fitted zoom and offset, times the wheel zoom; ease the turn.
     const dt = Math.min(delta, 0.05);
     const z = zoom.current;
     z.now += (z.target - z.now) * (1 - Math.exp(-dt * 10));
     sway.x += (sway.tx - sway.x) * (1 - Math.exp(-dt * 4));
     const cam = camera as OrthographicCamera;
-    const { width: w, height: h } = size;
     const f = fit.current;
     cam.zoom = f.zoom * z.now;
     cam.setViewOffset(w, h, f.ox, f.oy, w, h);
@@ -428,7 +454,23 @@ function CameraRig({ band }: { band: Band }) {
   return null;
 }
 
-export default function Diorama({ band = null }: { band?: Band }) {
+/**
+ * Reports once the room has drawn its first frame: building the meshes and
+ * compiling the shaders for that frame are the slow part, so the loader
+ * stays until both are done.
+ */
+function Ready({ onReady }: { onReady?: () => void }) {
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    done.current = true;
+    // This frame is drawn after the callbacks run; report on the next one.
+    requestAnimationFrame(() => onReady?.());
+  });
+  return null;
+}
+
+export default function Diorama({ band = null, onReady }: { band?: Band; onReady?: () => void }) {
   return (
     <Canvas
       orthographic
@@ -442,6 +484,7 @@ export default function Diorama({ band = null }: { band?: Band }) {
         <Scene />
       </Sway>
       <CameraRig band={band} />
+      <Ready onReady={onReady} />
     </Canvas>
   );
 }

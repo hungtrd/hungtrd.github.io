@@ -204,23 +204,74 @@ h2 {
     }
   }
 }
+/* Placed on the room's centre by scene-slot.tsx. */
 .scene-loader {
   position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.pixel-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.pixel-loader svg {
+  display: block;
+  image-rendering: pixelated;
+}
+.steam {
+  animation: steam 0.8s steps(1) infinite;
+}
+.steam-1 {
+  animation-delay: 0.4s;
+}
+@keyframes steam {
+  50% {
+    opacity: 0;
+  }
+}
+.pixel-bar,
+.pixel-fill {
+  display: flex;
+  gap: 4px;
+}
+.pixel-bar {
+  position: relative;
+}
+.pixel-bar span {
+  width: 8px;
+  height: 8px;
+  background: var(--line);
+}
+/* The lit copy of the squares, uncovered one square per step. The last
+   square lights at 4/5 of the cycle; scene-slot.tsx reveals the room then. */
+.pixel-fill {
+  position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  animation: pixel-fill 1.5s steps(5, jump-start) infinite;
 }
-.spinner {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 3px solid var(--line);
-  border-top-color: var(--accent);
-  animation: spin 0.8s linear infinite;
+.pixel-fill span {
+  background: var(--accent);
 }
-@keyframes spin {
+@keyframes pixel-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
   to {
-    transform: rotate(360deg);
+    clip-path: inset(0 0 0 0);
+  }
+}
+/* The room waits under the loader, then appears at once. */
+.stage canvas {
+  transition: opacity 0.15s;
+}
+.stage[data-loading] canvas {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    animation-duration: 2.4s;
   }
 }
 .main {
