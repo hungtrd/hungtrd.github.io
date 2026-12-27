@@ -43,25 +43,41 @@ export function renderWork(slug: string, lang: Lang): { html: string; headings: 
 }
 
 const personal = { en: "Personal project", vi: "Dự án cá nhân" };
-const shots = [{ caption: both("TODO: caption") }, { caption: both("TODO: caption") }];
 
-// TODO: replace with real projects. Placeholders keep the layout honest.
+// TODO: replace the remaining placeholders with real projects. They keep the layout honest.
 export const WORKS: Work[] = [
   {
-    slug: "featured",
-    title: "TODO: featured project",
+    slug: "lazytodo",
+    title: "lazytodo",
     summary: {
-      en: "TODO: one or two lines on what it is and why you built it.",
-      vi: "TODO: một hai dòng về dự án và lý do bạn làm nó.",
+      en: "A terminal-first task manager: a scriptable CLI, a kanban TUI, and sync through a git repo you own.",
+      vi: "Trình quản lý công việc ngay trong terminal: CLI dễ viết script, bảng kanban TUI, đồng bộ qua git repo của chính bạn.",
     },
-    kind: "web",
-    status: "progress",
-    tags: ["TODO", "TODO"],
+    kind: "tool",
+    status: "done",
+    tags: ["Go", "CLI", "TUI"],
     featured: true,
-    year: "2026",
+    image: "/works/lazytodo/board.png",
+    year: "2025 – 2026",
     role: personal,
-    stack: ["TODO", "TODO"],
-    gallery: shots,
+    source: "https://github.com/hungtrd/lazytodo",
+    stack: ["Go", "Cobra", "Bubble Tea", "Lip Gloss", "Git"],
+    gallery: [
+      {
+        src: "/works/lazytodo/detail.png",
+        caption: {
+          en: "Task detail: status, space, tags, due date and notes.",
+          vi: "Chi tiết task: trạng thái, space, tag, hạn chót và ghi chú.",
+        },
+      },
+      {
+        src: "/works/lazytodo/cli.png",
+        caption: {
+          en: "The same tasks from the command line.",
+          vi: "Vẫn những task đó, xem từ dòng lệnh.",
+        },
+      },
+    ],
   },
   {
     slug: "tool-1",
